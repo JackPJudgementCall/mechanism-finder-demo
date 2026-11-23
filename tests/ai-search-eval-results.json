@@ -1,0 +1,1033 @@
+[
+  {
+    "q": "a complex arm that works simply with a cascade elevator",
+    "cat": "arm",
+    "complex": true,
+    "pair": [
+      "cascade-elevator"
+    ],
+    "ok": true,
+    "fails": [],
+    "result": {
+      "parsed": {
+        "category": "arm",
+        "weights": {
+          "cost": 3,
+          "buildTime": 2,
+          "complexity": 1,
+          "effectiveness": 4,
+          "weight": 2,
+          "manufacturing": 2,
+          "reliability": 3,
+          "packaging": 2,
+          "robustness": 3,
+          "programming": 2,
+          "serviceability": 2
+        },
+        "limits": [
+          {
+            "criterion": "complexity",
+            "min": 1,
+            "max": 2
+          }
+        ],
+        "pairWith": [
+          "cascade-elevator"
+        ],
+        "summary": "A complex arm that integrates simply with a cascade elevator."
+      },
+      "fits": {
+        "single-arm": {
+          "fit": 5,
+          "reason": "Simple single-jointed arm pairs easily with a cascade elevator for straightforward vertical lifting."
+        },
+        "double-arm": {
+          "fit": 3,
+          "reason": "Complex control requirements of double arms create timing conflicts with synchronized elevator stages."
+        },
+        "fourbar-arm": {
+          "fit": 4,
+          "reason": "Leveling capability helps stability but adds mechanical complexity to the handoff process."
+        },
+        "telescoping-arm": {
+          "fit": 2,
+          "reason": "Combines elevator and arm functions, creating redundant motion that complicates simple integration."
+        }
+      },
+      "model": "qwen3.5:4b",
+      "seconds": 142
+    }
+  },
+  {
+    "q": "the cheapest, simplest intake a rookie team can build",
+    "cat": "intake",
+    "simple": true,
+    "top": [
+      "cost"
+    ],
+    "ok": true,
+    "fails": [],
+    "result": {
+      "parsed": {
+        "category": "intake",
+        "weights": {
+          "cost": 5,
+          "buildTime": 5,
+          "complexity": 5,
+          "effectiveness": 3,
+          "weight": 0,
+          "manufacturing": 5,
+          "reliability": 3,
+          "packaging": 0,
+          "robustness": 3,
+          "programming": 0,
+          "serviceability": 0
+        },
+        "limits": [
+          {
+            "criterion": "cost",
+            "min": 1,
+            "max": 5
+          },
+          {
+            "criterion": "buildTime",
+            "min": 1,
+            "max": 5
+          },
+          {
+            "criterion": "complexity",
+            "min": 4,
+            "max": 5
+          }
+        ],
+        "pairWith": [],
+        "summary": "The absolute cheapest and simplest intake mechanism suitable for a rookie team."
+      },
+      "fits": {},
+      "model": "qwen3.5:4b",
+      "seconds": 52
+    }
+  },
+  {
+    "q": "a shooter that can score from anywhere on the field",
+    "cat": "shooter",
+    "top": [
+      "effectiveness"
+    ],
+    "ok": true,
+    "fails": [],
+    "result": {
+      "parsed": {
+        "category": "shooter",
+        "weights": {
+          "cost": 3,
+          "buildTime": 2,
+          "complexity": 4,
+          "effectiveness": 5,
+          "weight": 3,
+          "manufacturing": 3,
+          "reliability": 4,
+          "packaging": 2,
+          "robustness": 3,
+          "programming": 3,
+          "serviceability": 2
+        },
+        "limits": [
+          {
+            "criterion": "effectiveness",
+            "min": 4,
+            "max": 5
+          },
+          {
+            "criterion": "packaging",
+            "min": 1,
+            "max": 3
+          }
+        ],
+        "pairWith": [],
+        "summary": "A highly effective shooter capable of scoring from any field location, prioritizing range and versatility over compactness or low cost."
+      },
+      "fits": {},
+      "model": "qwen3.5:4b",
+      "seconds": 53
+    }
+  },
+  {
+    "q": "a drivebase that wins pushing matches and survives heavy defense",
+    "cat": "drivebase",
+    "top": [
+      "robustness"
+    ],
+    "ok": true,
+    "fails": [],
+    "result": {
+      "parsed": {
+        "category": "drivebase",
+        "weights": {
+          "cost": 3,
+          "buildTime": 4,
+          "complexity": 2,
+          "effectiveness": 5,
+          "weight": 3,
+          "manufacturing": 3,
+          "reliability": 5,
+          "packaging": 3,
+          "robustness": 5,
+          "programming": 3,
+          "serviceability": 4
+        },
+        "limits": [
+          {
+            "criterion": "complexity",
+            "min": 1,
+            "max": 2
+          },
+          {
+            "criterion": "robustness",
+            "min": 4,
+            "max": 5
+          }
+        ],
+        "pairWith": [],
+        "summary": "A simple, highly robust drivebase optimized for winning pushing matches and surviving heavy defense."
+      },
+      "fits": {},
+      "model": "qwen3.5:4b",
+      "seconds": 45
+    }
+  },
+  {
+    "q": "an elevator we can repair quickly between matches",
+    "cat": "elevator",
+    "top": [
+      "serviceability"
+    ],
+    "ok": true,
+    "fails": [],
+    "result": {
+      "parsed": {
+        "category": "elevator",
+        "weights": {
+          "cost": 3,
+          "buildTime": 4,
+          "complexity": 2,
+          "effectiveness": 4,
+          "weight": 3,
+          "manufacturing": 3,
+          "reliability": 4,
+          "packaging": 3,
+          "robustness": 3,
+          "programming": 4,
+          "serviceability": 5
+        },
+        "limits": [
+          {
+            "criterion": "complexity",
+            "min": 1,
+            "max": 2
+          },
+          {
+            "criterion": "serviceability",
+            "min": 4,
+            "max": 5
+          }
+        ],
+        "pairWith": [],
+        "summary": "A simple, highly serviceable elevator designed for quick repairs between matches."
+      },
+      "fits": {},
+      "model": "qwen3.5:4b",
+      "seconds": 46
+    }
+  },
+  {
+    "q": "a light climber that will not break",
+    "cat": "climber",
+    "top": [
+      "weight",
+      "reliability"
+    ],
+    "ok": true,
+    "fails": [],
+    "result": {
+      "parsed": {
+        "category": "climber",
+        "weights": {
+          "cost": 3,
+          "buildTime": 4,
+          "complexity": 5,
+          "effectiveness": 4,
+          "weight": 5,
+          "manufacturing": 4,
+          "reliability": 5,
+          "packaging": 3,
+          "robustness": 4,
+          "programming": 3,
+          "serviceability": 4
+        },
+        "limits": [
+          {
+            "criterion": "complexity",
+            "min": 4,
+            "max": 5
+          },
+          {
+            "criterion": "weight",
+            "min": 4,
+            "max": 5
+          },
+          {
+            "criterion": "reliability",
+            "min": 4,
+            "max": 5
+          }
+        ],
+        "pairWith": [],
+        "summary": "A simple, lightweight climber designed for maximum reliability and ease of repair."
+      },
+      "fits": {},
+      "model": "qwen3.5:4b",
+      "seconds": 55
+    }
+  },
+  {
+    "q": "an intake that hands notes simply to a hooded flywheel shooter",
+    "cat": "intake",
+    "pair": [
+      "hooded-flywheel"
+    ],
+    "ok": true,
+    "fails": [],
+    "result": {
+      "parsed": {
+        "category": "intake",
+        "weights": {
+          "cost": 3,
+          "buildTime": 4,
+          "complexity": 5,
+          "effectiveness": 4,
+          "weight": 3,
+          "manufacturing": 4,
+          "reliability": 4,
+          "packaging": 4,
+          "robustness": 3,
+          "programming": 4,
+          "serviceability": 3
+        },
+        "limits": [
+          {
+            "criterion": "complexity",
+            "min": 4,
+            "max": 5
+          }
+        ],
+        "pairWith": [
+          "hooded-flywheel"
+        ],
+        "summary": "A simple, reliable intake designed to easily feed notes into a hooded flywheel shooter."
+      },
+      "fits": {
+        "utb-fixed": {
+          "fit": 5,
+          "reason": "Fixed rollers sit low; hooded shooter launches from above. Simple vertical handoff with no timing tricks."
+        },
+        "utb-funnel": {
+          "fit": 4,
+          "reason": "Funnel centers pieces before launch. Hood needs precise alignment but avoids complex timing or extra hardware."
+        },
+        "wrist-roller": {
+          "fit": 3,
+          "reason": "Same rollers pick up and score. Requires careful code for timing and extra motors to operate the wrist."
+        }
+      },
+      "model": "qwen3.5:4b",
+      "seconds": 107
+    }
+  },
+  {
+    "q": "swerve-level performance but our programmers are brand new",
+    "cat": "drivebase",
+    "top": [
+      "programming",
+      "effectiveness"
+    ],
+    "ok": false,
+    "fails": [
+      "weights missed programming (top: complexity,effectiveness,reliability)"
+    ],
+    "result": {
+      "parsed": {
+        "category": "drivebase",
+        "weights": {
+          "cost": 3,
+          "buildTime": 2,
+          "complexity": 4,
+          "effectiveness": 5,
+          "weight": 3,
+          "manufacturing": 2,
+          "reliability": 4,
+          "packaging": 2,
+          "robustness": 3,
+          "programming": 1,
+          "serviceability": 2
+        },
+        "limits": [
+          {
+            "criterion": "complexity",
+            "min": 4,
+            "max": 5
+          },
+          {
+            "criterion": "programming",
+            "min": 4,
+            "max": 5
+          }
+        ],
+        "pairWith": [],
+        "summary": "A swerve drivebase with high performance but designed for simplicity to accommodate new programmers."
+      },
+      "fits": {},
+      "model": "qwen3.5:4b",
+      "seconds": 36
+    }
+  },
+  {
+    "q": "a compact arm for a really small robot",
+    "cat": "arm",
+    "top": [
+      "packaging"
+    ],
+    "ok": true,
+    "fails": [],
+    "result": {
+      "parsed": {
+        "category": "arm",
+        "weights": {
+          "cost": 3,
+          "buildTime": 4,
+          "complexity": 5,
+          "effectiveness": 4,
+          "weight": 4,
+          "manufacturing": 4,
+          "reliability": 4,
+          "packaging": 5,
+          "robustness": 3,
+          "programming": 4,
+          "serviceability": 3
+        },
+        "limits": [
+          {
+            "criterion": "complexity",
+            "min": 4,
+            "max": 5
+          },
+          {
+            "criterion": "packaging",
+            "min": 4,
+            "max": 5
+          }
+        ],
+        "pairWith": [],
+        "summary": "A simple, lightweight arm designed to fit compactly on a small robot."
+      },
+      "fits": {},
+      "model": "qwen3.5:4b",
+      "seconds": 46
+    }
+  },
+  {
+    "q": "an advanced, high-end shooter that works with our under-the-bumper intake",
+    "cat": "shooter",
+    "complex": true,
+    "pair": [
+      "utb-fixed",
+      "utb-funnel",
+      "mecanum-centering"
+    ],
+    "ok": true,
+    "fails": [],
+    "result": {
+      "parsed": {
+        "category": "shooter",
+        "weights": {
+          "cost": 3,
+          "buildTime": 2,
+          "complexity": 1,
+          "effectiveness": 5,
+          "weight": 2,
+          "manufacturing": 2,
+          "reliability": 2,
+          "packaging": 2,
+          "robustness": 2,
+          "programming": 2,
+          "serviceability": 2
+        },
+        "limits": [
+          {
+            "criterion": "complexity",
+            "min": 1,
+            "max": 2
+          },
+          {
+            "criterion": "buildTime",
+            "min": 1,
+            "max": 3
+          },
+          {
+            "criterion": "effectiveness",
+            "min": 4,
+            "max": 5
+          }
+        ],
+        "pairWith": [
+          "utb-fixed"
+        ],
+        "summary": "A high-end, complex shooter designed for maximum effectiveness that integrates with an under-the-bumper intake."
+      },
+      "fits": {
+        "hooded-flywheel": {
+          "fit": 2,
+          "reason": "Flywheel launches upward; roller pulls low. Vertical gap prevents easy handoff without complex guides."
+        },
+        "dual-flywheel": {
+          "fit": 1,
+          "reason": "Dual wheels add height and complexity. Timing spin launch with low roller pull is difficult."
+        },
+        "turret": {
+          "fit": 2,
+          "reason": "Rotating turret adds vertical clearance issues. Launching upward conflicts with low roller trajectory."
+        },
+        "fixed-shooter": {
+          "fit": 3,
+          "reason": "Fixed angle allows some alignment, but still requires precise height matching for smooth handoff."
+        },
+        "catapult": {
+          "fit": 1,
+          "reason": "Catapults launch high and fast. Hard to coordinate with slow, low roller pull mechanism."
+        }
+      },
+      "model": "qwen3.5:4b",
+      "seconds": 121
+    }
+  },
+  {
+    "q": "we only have hand tools and no CNC, we need a cheap elevator",
+    "cat": "elevator",
+    "top": [
+      "manufacturing",
+      "cost"
+    ],
+    "ok": true,
+    "fails": [],
+    "result": {
+      "parsed": {
+        "category": "elevator",
+        "weights": {
+          "cost": 5,
+          "buildTime": 5,
+          "complexity": 5,
+          "effectiveness": 4,
+          "weight": 3,
+          "manufacturing": 5,
+          "reliability": 4,
+          "packaging": 3,
+          "robustness": 3,
+          "programming": 4,
+          "serviceability": 4
+        },
+        "limits": [
+          {
+            "criterion": "cost",
+            "min": 1,
+            "max": 5
+          },
+          {
+            "criterion": "buildTime",
+            "min": 1,
+            "max": 5
+          },
+          {
+            "criterion": "complexity",
+            "min": 1,
+            "max": 5
+          },
+          {
+            "criterion": "manufacturing",
+            "min": 1,
+            "max": 5
+          }
+        ],
+        "pairWith": [],
+        "summary": "A simple, low-cost elevator buildable with basic hand tools only."
+      },
+      "fits": {},
+      "model": "qwen3.5:4b",
+      "seconds": 53
+    }
+  },
+  {
+    "q": "a claw that can survive getting hit by defenders",
+    "cat": "intake",
+    "top": [
+      "robustness"
+    ],
+    "ok": false,
+    "fails": [
+      "category climber (wanted intake)"
+    ],
+    "result": {
+      "parsed": {
+        "category": "climber",
+        "weights": {
+          "cost": 3,
+          "buildTime": 4,
+          "complexity": 2,
+          "effectiveness": 5,
+          "weight": 3,
+          "manufacturing": 3,
+          "reliability": 5,
+          "packaging": 3,
+          "robustness": 5,
+          "programming": 3,
+          "serviceability": 4
+        },
+        "limits": [
+          {
+            "criterion": "complexity",
+            "min": 1,
+            "max": 2
+          },
+          {
+            "criterion": "reliability",
+            "min": 4,
+            "max": 5
+          },
+          {
+            "criterion": "robustness",
+            "min": 4,
+            "max": 5
+          }
+        ],
+        "pairWith": [],
+        "summary": "A simple, highly reliable and robust climber designed to withstand impacts from defenders."
+      },
+      "fits": {},
+      "model": "qwen3.5:4b",
+      "seconds": 50
+    }
+  },
+  {
+    "q": "a simple climber that works with our single jointed arm",
+    "cat": "climber",
+    "simple": true,
+    "pair": [
+      "single-arm"
+    ],
+    "ok": true,
+    "fails": [],
+    "result": {
+      "parsed": {
+        "category": "climber",
+        "weights": {
+          "cost": 3,
+          "buildTime": 4,
+          "complexity": 5,
+          "effectiveness": 4,
+          "weight": 3,
+          "manufacturing": 4,
+          "reliability": 4,
+          "packaging": 3,
+          "robustness": 3,
+          "programming": 4,
+          "serviceability": 4
+        },
+        "limits": [
+          {
+            "criterion": "complexity",
+            "min": 4,
+            "max": 5
+          }
+        ],
+        "pairWith": [
+          "single-arm"
+        ],
+        "summary": "A simple, easy-to-build climber that integrates smoothly with a single-jointed arm."
+      },
+      "fits": {
+        "telescoping-climber": {
+          "fit": 1,
+          "reason": "Complex timing required to coordinate single-joint swing with tube extension and lift phases."
+        },
+        "winch-climber": {
+          "fit": 5,
+          "reason": "Simple rope pull integrates easily; no complex coordination needed beyond basic winch control."
+        },
+        "arm-climber": {
+          "fit": 4,
+          "reason": "Requires precise sequencing of swing and lift phases to avoid dropping the robot mid-ascent."
+        }
+      },
+      "model": "qwen3.5:4b",
+      "seconds": 75
+    }
+  },
+  {
+    "q": "competition is in two weeks, we need a shooter we can build fast",
+    "cat": "shooter",
+    "top": [
+      "buildTime"
+    ],
+    "ok": true,
+    "fails": [],
+    "result": {
+      "parsed": {
+        "category": "shooter",
+        "weights": {
+          "cost": 3,
+          "buildTime": 5,
+          "complexity": 4,
+          "effectiveness": 4,
+          "weight": 2,
+          "manufacturing": 4,
+          "reliability": 4,
+          "packaging": 2,
+          "robustness": 2,
+          "programming": 4,
+          "serviceability": 3
+        },
+        "limits": [
+          {
+            "criterion": "buildTime",
+            "min": 4,
+            "max": 5
+          },
+          {
+            "criterion": "complexity",
+            "min": 4,
+            "max": 5
+          }
+        ],
+        "pairWith": [],
+        "summary": "A simple, fast-to-build shooter that is reliable and easy to program."
+      },
+      "fits": {},
+      "model": "qwen3.5:4b",
+      "seconds": 40
+    }
+  },
+  {
+    "q": "the most effective intake possible, money is no object",
+    "cat": "intake",
+    "top": [
+      "effectiveness"
+    ],
+    "ok": true,
+    "fails": [],
+    "result": {
+      "parsed": {
+        "category": "intake",
+        "weights": {
+          "cost": 1,
+          "buildTime": 1,
+          "complexity": 1,
+          "effectiveness": 5,
+          "weight": 1,
+          "manufacturing": 1,
+          "reliability": 1,
+          "packaging": 1,
+          "robustness": 1,
+          "programming": 1,
+          "serviceability": 1
+        },
+        "limits": [
+          {
+            "criterion": "effectiveness",
+            "min": 5,
+            "max": 5
+          }
+        ],
+        "pairWith": [],
+        "summary": "The most effective intake possible, with budget being a non-issue."
+      },
+      "fits": {},
+      "model": "qwen3.5:4b",
+      "seconds": 33
+    }
+  },
+  {
+    "q": "an arm our programmers can control easily that carries a roller claw",
+    "cat": "arm",
+    "top": [
+      "programming"
+    ],
+    "pair": [
+      "claw-motorized"
+    ],
+    "ok": false,
+    "fails": [
+      "pairWith [otb-full-width] (wanted one of claw-motorized)"
+    ],
+    "result": {
+      "parsed": {
+        "category": "arm",
+        "weights": {
+          "cost": 3,
+          "buildTime": 3,
+          "complexity": 4,
+          "effectiveness": 4,
+          "weight": 3,
+          "manufacturing": 3,
+          "reliability": 3,
+          "packaging": 3,
+          "robustness": 3,
+          "programming": 5,
+          "serviceability": 3
+        },
+        "limits": [
+          {
+            "criterion": "complexity",
+            "min": 4,
+            "max": 5
+          },
+          {
+            "criterion": "programming",
+            "min": 4,
+            "max": 5
+          }
+        ],
+        "pairWith": [
+          "otb-full-width"
+        ],
+        "summary": "A simple-to-program arm that integrates easily with a roller claw."
+      },
+      "fits": {
+        "single-arm": {
+          "fit": 4,
+          "reason": "Single-arm swings easily with the roller bar, though timing is slightly tricky due to different motion paths."
+        },
+        "double-arm": {
+          "fit": 3,
+          "reason": "Double-arm reaches far but requires complex code to coordinate swinging and extending without hitting the roller."
+        },
+        "fourbar-arm": {
+          "fit": 5,
+          "reason": "Four-bar arms stay level naturally, matching the roller's straight pull with minimal extra hardware or timing issues."
+        },
+        "telescoping-arm": {
+          "fit": 3,
+          "reason": "Telescoping arms combine hard parts; coordinating extension and swing while avoiding the wide roller bar is difficult."
+        }
+      },
+      "model": "qwen3.5:4b",
+      "seconds": 99
+    }
+  },
+  {
+    "q": "drive base for a rookie team with a tiny budget",
+    "cat": "drivebase",
+    "top": [
+      "cost"
+    ],
+    "ok": true,
+    "fails": [],
+    "result": {
+      "parsed": {
+        "category": "drivebase",
+        "weights": {
+          "cost": 5,
+          "buildTime": 5,
+          "complexity": 5,
+          "effectiveness": 3,
+          "weight": 3,
+          "manufacturing": 5,
+          "reliability": 4,
+          "packaging": 3,
+          "robustness": 3,
+          "programming": 4,
+          "serviceability": 4
+        },
+        "limits": [
+          {
+            "criterion": "complexity",
+            "min": 4,
+            "max": 5
+          },
+          {
+            "criterion": "cost",
+            "min": 1,
+            "max": 5
+          }
+        ],
+        "pairWith": [],
+        "summary": "A simple, low-cost drive base suitable for a rookie team with limited funds."
+      },
+      "fits": {},
+      "model": "qwen3.5:4b",
+      "seconds": 51
+    }
+  },
+  {
+    "q": "a really sophisticated elevator that reaches high fast and works with a pivoting wrist",
+    "cat": "elevator",
+    "complex": true,
+    "pair": [
+      "wrist-roller"
+    ],
+    "ok": true,
+    "fails": [],
+    "result": {
+      "parsed": {
+        "category": "elevator",
+        "weights": {
+          "cost": 2,
+          "buildTime": 3,
+          "complexity": 1,
+          "effectiveness": 5,
+          "weight": 2,
+          "manufacturing": 2,
+          "reliability": 2,
+          "packaging": 2,
+          "robustness": 2,
+          "programming": 2,
+          "serviceability": 2
+        },
+        "limits": [
+          {
+            "criterion": "complexity",
+            "min": 1,
+            "max": 2
+          },
+          {
+            "criterion": "effectiveness",
+            "min": 4,
+            "max": 5
+          }
+        ],
+        "pairWith": [
+          "wrist-roller"
+        ],
+        "summary": "A highly complex, high-performance elevator designed to reach great heights quickly and integrate with a pivoting wrist."
+      },
+      "fits": {
+        "cascade-elevator": {
+          "fit": 1,
+          "reason": "Requires complex interlocking stages and extra motors to sync with a pivoting wrist roller intake."
+        },
+        "continuous-elevator": {
+          "fit": 2,
+          "reason": "Needs precise timing to switch stages while the wrist roller operates, adding significant rigging difficulty."
+        },
+        "single-stage-elevator": {
+          "fit": 5,
+          "reason": "Simple single carriage allows direct handoff with the wrist roller; minimal extra hardware or code needed."
+        }
+      },
+      "model": "qwen3.5:4b",
+      "seconds": 151
+    }
+  },
+  {
+    "q": "shooter that fits in a tight space and is easy to fix",
+    "cat": "shooter",
+    "top": [
+      "packaging",
+      "serviceability"
+    ],
+    "ok": true,
+    "fails": [],
+    "result": {
+      "parsed": {
+        "category": "shooter",
+        "weights": {
+          "cost": 3,
+          "buildTime": 4,
+          "complexity": 5,
+          "effectiveness": 4,
+          "weight": 3,
+          "manufacturing": 4,
+          "reliability": 4,
+          "packaging": 5,
+          "robustness": 3,
+          "programming": 4,
+          "serviceability": 5
+        },
+        "limits": [
+          {
+            "criterion": "complexity",
+            "min": 4,
+            "max": 5
+          },
+          {
+            "criterion": "packaging",
+            "min": 4,
+            "max": 5
+          }
+        ],
+        "pairWith": [],
+        "summary": "A simple, compact shooter that is easy to repair."
+      },
+      "fits": {},
+      "model": "qwen3.5:4b",
+      "seconds": 43
+    }
+  },
+  {
+    "q": "something that holds the robot up at the end of the match and works with a telescoping arm",
+    "cat": "climber",
+    "pair": [
+      "telescoping-arm"
+    ],
+    "ok": true,
+    "fails": [],
+    "result": {
+      "parsed": {
+        "category": "climber",
+        "weights": {
+          "cost": 3,
+          "buildTime": 4,
+          "complexity": 2,
+          "effectiveness": 5,
+          "weight": 3,
+          "manufacturing": 3,
+          "reliability": 4,
+          "packaging": 3,
+          "robustness": 4,
+          "programming": 3,
+          "serviceability": 3
+        },
+        "limits": [
+          {
+            "criterion": "complexity",
+            "min": 1,
+            "max": 2
+          },
+          {
+            "criterion": "buildTime",
+            "min": 1,
+            "max": 3
+          }
+        ],
+        "pairWith": [
+          "telescoping-arm"
+        ],
+        "summary": "A simple, reliable climber that is easy to build and integrates smoothly with a telescoping arm for end-of-match support."
+      },
+      "fits": {
+        "telescoping-climber": {
+          "fit": 1,
+          "reason": "Both extend vertically; no pivoting or handoff needed. Requires complex dual-axis control."
+        },
+        "winch-climber": {
+          "fit": 2,
+          "reason": "Winches pull straight up while telescoping arms pivot. Coordination between lift and reach is difficult."
+        },
+        "arm-climber": {
+          "fit": 5,
+          "reason": "Both use pivoting arms to hook bars. Simple handoff: arm swings up, then lifts robot."
+        }
+      },
+      "model": "qwen3.5:4b",
+      "seconds": 107
+    }
+  }
+]

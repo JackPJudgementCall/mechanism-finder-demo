@@ -1,0 +1,2412 @@
+[
+  {
+    "id": "otb-full-width",
+    "name": "Full-width over-the-bumper roller",
+    "type": "Over-the-bumper",
+    "tags": [
+      "roller",
+      "deploying",
+      "full-width",
+      "pivot",
+      "touch-it-own-it"
+    ],
+    "ratings": {
+      "cost": 3,
+      "buildTime": 3,
+      "complexity": 3,
+      "effectiveness": 5,
+      "weight": 2,
+      "manufacturing": 3,
+      "reliability": 3,
+      "packaging": 2,
+      "robustness": 2,
+      "programming": 4,
+      "serviceability": 3
+    },
+    "summary": "A roller bar swings out past the bumper on a pivot and pulls pieces in across the whole robot width. Very forgiving to drive, but it sticks out where other robots can hit it.",
+    "pairsWith": [
+      "Indexer / serializer",
+      "Single-roller shooter"
+    ],
+    "cdQuery": "over the bumper intake",
+    "guides": [
+      {
+        "page": "/learning-course/stage2/2c/introduction/",
+        "why": "What an over-the-bumper intake is and how this style works"
+      },
+      {
+        "page": "/learning-course/stage2/2c/pivot/",
+        "why": "Gearing and design of the pivot that deploys the intake"
+      },
+      {
+        "page": "/learning-course/stage2/2c/intake-golden-rules/",
+        "why": "Team 254's golden rules for roller intakes"
+      },
+      {
+        "page": "/learning-course/stage2/2c/rollers/",
+        "why": "Roller speed, motor reduction, and compression"
+      },
+      {
+        "page": "/learning-course/stage2/2c/robustness/",
+        "why": "Building the intake to survive hits from other robots"
+      },
+      {
+        "page": "/mechanism-examples/intake/slapdown/",
+        "why": "Real pivoting intakes from top teams, with CAD"
+      }
+    ],
+    "category": "intake",
+    "vsTerm": "over the bumper",
+    "fdExamples": "/mechanism-examples/intake/slapdown/",
+    "interface": {
+      "mountsOn": [
+        "frame"
+      ],
+      "provides": [],
+      "pieceIn": "floor",
+      "pieceOut": "mid",
+      "motors": 2,
+      "pneumatics": false,
+      "control": "position"
+    },
+    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "estimate": {
+      "weightLb": 8,
+      "costUsd": [
+        350,
+        700
+      ],
+      "note": "Rough demo estimate, not a quote. Check real parts and prices."
+    },
+    "parts": [
+      {
+        "name": "Brushless motor + controller",
+        "vendor": "WCP",
+        "query": "kraken x60"
+      },
+      {
+        "name": "Compliant wheels",
+        "vendor": "WCP",
+        "query": "compliant wheel"
+      },
+      {
+        "name": "Hex shaft and bearings",
+        "vendor": "WCP",
+        "query": "hex shaft"
+      },
+      {
+        "name": "Polycarbonate plate",
+        "vendor": "AndyMark",
+        "query": "polycarbonate"
+      },
+      {
+        "name": "Planetary gearbox",
+        "vendor": "REV",
+        "query": "maxplanetary"
+      }
+    ]
+  },
+  {
+    "id": "otb-four-bar",
+    "name": "Four-bar deploying roller",
+    "type": "Over-the-bumper",
+    "tags": [
+      "roller",
+      "deploying",
+      "four-bar",
+      "linkage"
+    ],
+    "ratings": {
+      "cost": 2,
+      "buildTime": 2,
+      "complexity": 2,
+      "effectiveness": 5,
+      "weight": 2,
+      "manufacturing": 2,
+      "reliability": 4,
+      "packaging": 2,
+      "robustness": 3,
+      "programming": 3,
+      "serviceability": 3
+    },
+    "summary": "Same idea as the pivot version, but a four-bar linkage keeps the rollers at a steady angle as it deploys. Better pickup geometry, more parts to design.",
+    "pairsWith": [
+      "Indexer / serializer",
+      "Elevator"
+    ],
+    "cdQuery": "4 bar intake",
+    "guides": [
+      {
+        "page": "/mechanism-examples/intake/linkage/",
+        "why": "Real linkage and four-bar intakes from top teams, with CAD"
+      },
+      {
+        "page": "/learning-course/stage2/2c/introduction/",
+        "why": "What an over-the-bumper intake is and how this style works"
+      },
+      {
+        "page": "/learning-course/stage2/2c/intake-golden-rules/",
+        "why": "Team 254's golden rules for roller intakes"
+      },
+      {
+        "page": "/learning-course/stage2/2c/rollers/",
+        "why": "Roller speed, motor reduction, and compression"
+      },
+      {
+        "page": "/learning-course/stage2/2c/robustness/",
+        "why": "Building the intake to survive hits from other robots"
+      }
+    ],
+    "category": "intake",
+    "vsTerm": "four bar intake",
+    "fdExamples": "/mechanism-examples/intake/linkage/",
+    "interface": {
+      "mountsOn": [
+        "frame"
+      ],
+      "provides": [],
+      "pieceIn": "floor",
+      "pieceOut": "mid",
+      "motors": 2,
+      "pneumatics": false,
+      "control": "position"
+    },
+    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "estimate": {
+      "weightLb": 9,
+      "costUsd": [
+        400,
+        800
+      ],
+      "note": "Rough demo estimate, not a quote. Check real parts and prices."
+    },
+    "parts": [
+      {
+        "name": "Brushless motor + controller",
+        "vendor": "WCP",
+        "query": "kraken x60"
+      },
+      {
+        "name": "Compliant wheels",
+        "vendor": "WCP",
+        "query": "compliant wheel"
+      },
+      {
+        "name": "Hex shaft and bearings",
+        "vendor": "WCP",
+        "query": "hex shaft"
+      },
+      {
+        "name": "Polycarbonate plate",
+        "vendor": "AndyMark",
+        "query": "polycarbonate"
+      },
+      {
+        "name": "Aluminum tube (2x1)",
+        "vendor": "WCP",
+        "query": "aluminum tube"
+      }
+    ]
+  },
+  {
+    "id": "utb-fixed",
+    "name": "Fixed under-the-bumper roller",
+    "type": "Under-the-bumper",
+    "tags": [
+      "roller",
+      "fixed",
+      "protected",
+      "simple"
+    ],
+    "ratings": {
+      "cost": 5,
+      "buildTime": 5,
+      "complexity": 5,
+      "effectiveness": 3,
+      "weight": 5,
+      "manufacturing": 5,
+      "reliability": 5,
+      "packaging": 5,
+      "robustness": 5,
+      "programming": 5,
+      "serviceability": 4
+    },
+    "summary": "Rollers sit inside the frame perimeter and pull low game pieces under the bumper. Nothing moves except the rollers, so it is cheap, light, and hard to break. Only works for pieces that fit under the bumper.",
+    "pairsWith": [
+      "Indexer / serializer",
+      "Single-roller shooter"
+    ],
+    "cdQuery": "bumper gap intake",
+    "guides": [
+      {
+        "page": "/learning-course/stage2/2c/intake-golden-rules/",
+        "why": "Team 254's golden rules for roller intakes"
+      },
+      {
+        "page": "/learning-course/stage2/2c/rollers/",
+        "why": "Roller speed, motor reduction, and compression"
+      }
+    ],
+    "category": "intake",
+    "vsTerm": "bumper gap",
+    "interface": {
+      "mountsOn": [
+        "frame"
+      ],
+      "provides": [],
+      "pieceIn": "floor",
+      "pieceOut": "low",
+      "motors": 1,
+      "pneumatics": false,
+      "control": "simple"
+    },
+    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "estimate": {
+      "weightLb": 4,
+      "costUsd": [
+        150,
+        300
+      ],
+      "note": "Rough demo estimate, not a quote. Check real parts and prices."
+    },
+    "parts": [
+      {
+        "name": "Brushless motor + controller",
+        "vendor": "WCP",
+        "query": "kraken x60"
+      },
+      {
+        "name": "Compliant wheels",
+        "vendor": "WCP",
+        "query": "compliant wheel"
+      },
+      {
+        "name": "Hex shaft and bearings",
+        "vendor": "WCP",
+        "query": "hex shaft"
+      },
+      {
+        "name": "Polycarbonate plate",
+        "vendor": "AndyMark",
+        "query": "polycarbonate"
+      }
+    ]
+  },
+  {
+    "id": "utb-funnel",
+    "name": "Under-the-bumper with centering funnel",
+    "type": "Under-the-bumper",
+    "tags": [
+      "roller",
+      "fixed",
+      "centering",
+      "funnel"
+    ],
+    "ratings": {
+      "cost": 4,
+      "buildTime": 4,
+      "complexity": 4,
+      "effectiveness": 4,
+      "weight": 4,
+      "manufacturing": 4,
+      "reliability": 4,
+      "packaging": 4,
+      "robustness": 5,
+      "programming": 5,
+      "serviceability": 4
+    },
+    "summary": "A fixed low intake plus angled side rollers or plates that center the game piece as it comes in, so the next mechanism always gets it in the same spot.",
+    "pairsWith": [
+      "Indexer / serializer",
+      "Turret shooter"
+    ],
+    "cdQuery": "centering intake",
+    "guides": [
+      {
+        "page": "/learning-course/stage2/2c/intake-golden-rules/",
+        "why": "Team 254's golden rules for roller intakes"
+      },
+      {
+        "page": "/learning-course/stage2/2c/rollers/",
+        "why": "Roller speed, motor reduction, and compression"
+      }
+    ],
+    "category": "intake",
+    "vsTerm": "centering intake",
+    "interface": {
+      "mountsOn": [
+        "frame"
+      ],
+      "provides": [],
+      "pieceIn": "floor",
+      "pieceOut": "low",
+      "motors": 2,
+      "pneumatics": false,
+      "control": "simple"
+    },
+    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "estimate": {
+      "weightLb": 5,
+      "costUsd": [
+        200,
+        400
+      ],
+      "note": "Rough demo estimate, not a quote. Check real parts and prices."
+    },
+    "parts": [
+      {
+        "name": "Brushless motor + controller",
+        "vendor": "WCP",
+        "query": "kraken x60"
+      },
+      {
+        "name": "Compliant wheels",
+        "vendor": "WCP",
+        "query": "compliant wheel"
+      },
+      {
+        "name": "Hex shaft and bearings",
+        "vendor": "WCP",
+        "query": "hex shaft"
+      },
+      {
+        "name": "Polycarbonate plate",
+        "vendor": "AndyMark",
+        "query": "polycarbonate"
+      }
+    ]
+  },
+  {
+    "id": "wrist-roller",
+    "name": "Pivoting wrist roller intake",
+    "type": "Wrist / end effector",
+    "tags": [
+      "roller",
+      "wrist",
+      "arm",
+      "scoring",
+      "pivot"
+    ],
+    "ratings": {
+      "cost": 2,
+      "buildTime": 2,
+      "complexity": 1,
+      "effectiveness": 4,
+      "weight": 3,
+      "manufacturing": 2,
+      "reliability": 2,
+      "packaging": 3,
+      "robustness": 2,
+      "programming": 2,
+      "serviceability": 3
+    },
+    "summary": "The intake rides on a wrist at the end of an arm or elevator, so the same rollers pick up and score. One mechanism does two jobs, but it needs extra motors, sensors, and careful code.",
+    "pairsWith": [
+      "Elevator",
+      "Pivoting arm"
+    ],
+    "cdQuery": "wrist intake end effector",
+    "guides": [
+      {
+        "page": "/mechanism-examples/pivots/",
+        "why": "Real arm pivots that carry wrists and claws, with CAD"
+      },
+      {
+        "page": "/learning-course/stage2/2c/zombie-axles/",
+        "why": "Driving the rollers through the pivot shaft (common on wrists)"
+      },
+      {
+        "page": "/learning-course/stage2/2c/intake-golden-rules/",
+        "why": "Team 254's golden rules for roller intakes"
+      },
+      {
+        "page": "/learning-course/stage2/2c/rollers/",
+        "why": "Roller speed, motor reduction, and compression"
+      }
+    ],
+    "category": "intake",
+    "vsTerm": "wrist intake",
+    "interface": {
+      "mountsOn": [
+        "carriage",
+        "arm-end"
+      ],
+      "provides": [],
+      "pieceIn": "floor",
+      "pieceOut": "hold",
+      "motors": 2,
+      "pneumatics": false,
+      "control": "position"
+    },
+    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "estimate": {
+      "weightLb": 7,
+      "costUsd": [
+        400,
+        800
+      ],
+      "note": "Rough demo estimate, not a quote. Check real parts and prices."
+    },
+    "parts": [
+      {
+        "name": "Brushless motor + controller",
+        "vendor": "WCP",
+        "query": "kraken x60"
+      },
+      {
+        "name": "Planetary gearbox",
+        "vendor": "REV",
+        "query": "maxplanetary"
+      },
+      {
+        "name": "Compliant wheels",
+        "vendor": "WCP",
+        "query": "compliant wheel"
+      },
+      {
+        "name": "Timing belts and pulleys",
+        "vendor": "WCP",
+        "query": "htd belt"
+      }
+    ]
+  },
+  {
+    "id": "claw-pneumatic",
+    "name": "Pneumatic claw",
+    "type": "Claw / pinch",
+    "tags": [
+      "pinch",
+      "pneumatic",
+      "claw",
+      "grip"
+    ],
+    "ratings": {
+      "cost": 3,
+      "buildTime": 4,
+      "complexity": 3,
+      "effectiveness": 2,
+      "weight": 3,
+      "manufacturing": 4,
+      "reliability": 3,
+      "packaging": 3,
+      "robustness": 3,
+      "programming": 4,
+      "serviceability": 3
+    },
+    "summary": "Two jaws closed by a pneumatic cylinder. Grips odd shapes hard, but the driver has to line up carefully, and the robot needs a whole air system.",
+    "pairsWith": [
+      "Pivoting arm",
+      "Elevator"
+    ],
+    "cdQuery": "claw intake",
+    "guides": [
+      {
+        "page": "/learning-course/stage2/2c/intake-golden-rules/",
+        "why": "General intake rules (written for roller intakes, many still apply)"
+      },
+      {
+        "page": "/mechanism-examples/pivots/",
+        "why": "Real arm pivots that carry wrists and claws, with CAD"
+      }
+    ],
+    "category": "intake",
+    "vsTerm": "claw",
+    "interface": {
+      "mountsOn": [
+        "carriage",
+        "arm-end"
+      ],
+      "provides": [],
+      "pieceIn": "floor",
+      "pieceOut": "hold",
+      "motors": 0,
+      "pneumatics": true,
+      "control": "simple"
+    },
+    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "estimate": {
+      "weightLb": 6,
+      "costUsd": [
+        300,
+        600
+      ],
+      "note": "Rough demo estimate, not a quote. Check real parts and prices."
+    },
+    "parts": [
+      {
+        "name": "Pneumatics (cylinder, solenoid, compressor)",
+        "vendor": "AndyMark",
+        "query": "pneumatic cylinder"
+      },
+      {
+        "name": "Polycarbonate plate",
+        "vendor": "AndyMark",
+        "query": "polycarbonate"
+      },
+      {
+        "name": "Aluminum tube (2x1)",
+        "vendor": "WCP",
+        "query": "aluminum tube"
+      }
+    ]
+  },
+  {
+    "id": "claw-motorized",
+    "name": "Motorized claw with rollers",
+    "type": "Claw / pinch",
+    "tags": [
+      "pinch",
+      "claw",
+      "roller",
+      "grip",
+      "motor"
+    ],
+    "ratings": {
+      "cost": 2,
+      "buildTime": 3,
+      "complexity": 2,
+      "effectiveness": 3,
+      "weight": 3,
+      "manufacturing": 3,
+      "reliability": 3,
+      "packaging": 3,
+      "robustness": 3,
+      "programming": 3,
+      "serviceability": 3
+    },
+    "summary": "Jaws with rollers on the inside, so the claw both grips and pulls the piece in. More forgiving than a plain claw, but heavier and more complex.",
+    "pairsWith": [
+      "Pivoting arm",
+      "Elevator"
+    ],
+    "cdQuery": "roller claw",
+    "guides": [
+      {
+        "page": "/learning-course/stage2/2c/intake-golden-rules/",
+        "why": "Team 254's golden rules for roller intakes"
+      },
+      {
+        "page": "/learning-course/stage2/2c/rollers/",
+        "why": "Roller speed, motor reduction, and compression"
+      }
+    ],
+    "category": "intake",
+    "vsTerm": "roller claw",
+    "interface": {
+      "mountsOn": [
+        "carriage",
+        "arm-end"
+      ],
+      "provides": [],
+      "pieceIn": "floor",
+      "pieceOut": "hold",
+      "motors": 2,
+      "pneumatics": false,
+      "control": "position"
+    },
+    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "estimate": {
+      "weightLb": 7,
+      "costUsd": [
+        350,
+        700
+      ],
+      "note": "Rough demo estimate, not a quote. Check real parts and prices."
+    },
+    "parts": [
+      {
+        "name": "Brushless motor + controller",
+        "vendor": "REV",
+        "query": "neo vortex"
+      },
+      {
+        "name": "Compliant wheels",
+        "vendor": "WCP",
+        "query": "compliant wheel"
+      },
+      {
+        "name": "Timing belts and pulleys",
+        "vendor": "WCP",
+        "query": "htd belt"
+      },
+      {
+        "name": "Polycarbonate plate",
+        "vendor": "AndyMark",
+        "query": "polycarbonate"
+      }
+    ]
+  },
+  {
+    "id": "mecanum-centering",
+    "name": "Mecanum-wheel centering intake",
+    "type": "Under-the-bumper",
+    "tags": [
+      "mecanum",
+      "centering",
+      "fixed",
+      "roller"
+    ],
+    "ratings": {
+      "cost": 3,
+      "buildTime": 4,
+      "complexity": 4,
+      "effectiveness": 4,
+      "weight": 4,
+      "manufacturing": 4,
+      "reliability": 4,
+      "packaging": 4,
+      "robustness": 4,
+      "programming": 5,
+      "serviceability": 3
+    },
+    "summary": "Angled mecanum wheels both pull the piece in and slide it to the center. Fewer parts than a funnel, but the wheels cost more and wear out.",
+    "pairsWith": [
+      "Indexer / serializer",
+      "Turret shooter"
+    ],
+    "cdQuery": "mecanum intake centering",
+    "guides": [
+      {
+        "page": "/learning-course/stage2/2c/intake-golden-rules/",
+        "why": "Team 254's golden rules for roller intakes"
+      },
+      {
+        "page": "/learning-course/stage2/2c/rollers/",
+        "why": "Roller speed, motor reduction, and compression"
+      }
+    ],
+    "category": "intake",
+    "vsTerm": "mecanum intake",
+    "interface": {
+      "mountsOn": [
+        "frame"
+      ],
+      "provides": [],
+      "pieceIn": "floor",
+      "pieceOut": "low",
+      "motors": 1,
+      "pneumatics": false,
+      "control": "simple"
+    },
+    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "estimate": {
+      "weightLb": 5,
+      "costUsd": [
+        250,
+        450
+      ],
+      "note": "Rough demo estimate, not a quote. Check real parts and prices."
+    },
+    "parts": [
+      {
+        "name": "Brushless motor + controller",
+        "vendor": "WCP",
+        "query": "kraken x60"
+      },
+      {
+        "name": "Mecanum wheels",
+        "vendor": "AndyMark",
+        "query": "mecanum wheel"
+      },
+      {
+        "name": "Hex shaft and bearings",
+        "vendor": "WCP",
+        "query": "hex shaft"
+      },
+      {
+        "name": "Polycarbonate plate",
+        "vendor": "AndyMark",
+        "query": "polycarbonate"
+      }
+    ]
+  },
+  {
+    "id": "hooded-flywheel",
+    "category": "shooter",
+    "name": "Hooded flywheel shooter",
+    "type": "Flywheel",
+    "tags": [
+      "flywheel",
+      "hood",
+      "adjustable angle"
+    ],
+    "ratings": {
+      "cost": 3,
+      "buildTime": 3,
+      "complexity": 3,
+      "effectiveness": 5,
+      "weight": 3,
+      "manufacturing": 3,
+      "reliability": 4,
+      "packaging": 3,
+      "robustness": 3,
+      "programming": 3,
+      "serviceability": 3
+    },
+    "summary": "A spinning flywheel launches the game piece against a curved hood. Moving the hood changes the shot angle, so the robot can score from many distances.",
+    "pairsWith": [
+      "Indexer / serializer",
+      "Turret"
+    ],
+    "cdQuery": "hooded shooter",
+    "vsTerm": "hooded shooter",
+    "fdExamples": "/mechanism-examples/shooter/",
+    "guides": [
+      {
+        "page": "/learning-course/stage2/2a/introduction/",
+        "why": "FRCDesign's step-by-step shooter design project"
+      },
+      {
+        "page": "/learning-course/stage2/2a/exit-velocity/",
+        "why": "How fast the game piece leaves, and how to get there"
+      },
+      {
+        "page": "/learning-course/stage2/2a/compression-wrap/",
+        "why": "How hard to squeeze the game piece and how much to wrap it"
+      },
+      {
+        "page": "/learning-course/stage2/2a/ball-trajectory/",
+        "why": "Working out the shot angle and arc"
+      },
+      {
+        "page": "/learning-course/stage2/2a/structure-rigidity/",
+        "why": "Keeping the shooter stiff so shots stay consistent"
+      },
+      {
+        "page": "/mechanism-examples/shooter/",
+        "why": "Real shooters from top teams, with CAD"
+      }
+    ],
+    "interface": {
+      "mountsOn": [
+        "frame"
+      ],
+      "provides": [],
+      "pieceIn": "mid",
+      "pieceOut": "score",
+      "motors": 3,
+      "pneumatics": false,
+      "control": "velocity"
+    },
+    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "estimate": {
+      "weightLb": 14,
+      "costUsd": [
+        700,
+        1400
+      ],
+      "note": "Rough demo estimate, not a quote. Check real parts and prices."
+    },
+    "parts": [
+      {
+        "name": "Brushless motor + controller",
+        "vendor": "WCP",
+        "query": "kraken x60"
+      },
+      {
+        "name": "Flywheel weights / wheels",
+        "vendor": "WCP",
+        "query": "flywheel"
+      },
+      {
+        "name": "Timing belts and pulleys",
+        "vendor": "WCP",
+        "query": "htd belt"
+      },
+      {
+        "name": "Polycarbonate plate",
+        "vendor": "AndyMark",
+        "query": "polycarbonate"
+      },
+      {
+        "name": "Bearing blocks",
+        "vendor": "WCP",
+        "query": "bearing block"
+      }
+    ]
+  },
+  {
+    "id": "dual-flywheel",
+    "category": "shooter",
+    "name": "Dual flywheel shooter",
+    "type": "Flywheel",
+    "tags": [
+      "flywheel",
+      "top and bottom wheels",
+      "spin control"
+    ],
+    "ratings": {
+      "cost": 2,
+      "buildTime": 3,
+      "complexity": 3,
+      "effectiveness": 4,
+      "weight": 3,
+      "manufacturing": 3,
+      "reliability": 4,
+      "packaging": 3,
+      "robustness": 3,
+      "programming": 3,
+      "serviceability": 3
+    },
+    "summary": "Two sets of wheels, above and below the game piece. Running them at different speeds controls spin, which makes shots more consistent.",
+    "pairsWith": [
+      "Indexer / serializer",
+      "Pivoting shooter mount"
+    ],
+    "cdQuery": "dual flywheel shooter",
+    "vsTerm": "dual flywheel",
+    "guides": [
+      {
+        "page": "/learning-course/stage2/2a/spin-control/",
+        "why": "Controlling backspin by running wheels at different speeds"
+      },
+      {
+        "page": "/learning-course/stage2/2a/exit-velocity/",
+        "why": "How fast the game piece leaves, and how to get there"
+      },
+      {
+        "page": "/learning-course/stage2/2a/compression-wrap/",
+        "why": "How hard to squeeze the game piece and how much to wrap it"
+      },
+      {
+        "page": "/learning-course/stage2/2a/introduction/",
+        "why": "FRCDesign's step-by-step shooter design project"
+      }
+    ],
+    "interface": {
+      "mountsOn": [
+        "frame"
+      ],
+      "provides": [],
+      "pieceIn": "mid",
+      "pieceOut": "score",
+      "motors": 2,
+      "pneumatics": false,
+      "control": "velocity"
+    },
+    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "estimate": {
+      "weightLb": 12,
+      "costUsd": [
+        600,
+        1200
+      ],
+      "note": "Rough demo estimate, not a quote. Check real parts and prices."
+    },
+    "parts": [
+      {
+        "name": "Brushless motor + controller",
+        "vendor": "WCP",
+        "query": "kraken x60"
+      },
+      {
+        "name": "Flywheel weights / wheels",
+        "vendor": "WCP",
+        "query": "flywheel"
+      },
+      {
+        "name": "Timing belts and pulleys",
+        "vendor": "WCP",
+        "query": "htd belt"
+      },
+      {
+        "name": "Polycarbonate plate",
+        "vendor": "AndyMark",
+        "query": "polycarbonate"
+      }
+    ]
+  },
+  {
+    "id": "turret",
+    "category": "shooter",
+    "name": "Turret shooter",
+    "type": "Turret",
+    "tags": [
+      "turret",
+      "aim while driving",
+      "rotating"
+    ],
+    "ratings": {
+      "cost": 1,
+      "buildTime": 1,
+      "complexity": 1,
+      "effectiveness": 5,
+      "weight": 2,
+      "manufacturing": 2,
+      "reliability": 2,
+      "packaging": 1,
+      "robustness": 2,
+      "programming": 1,
+      "serviceability": 2
+    },
+    "summary": "The whole shooter rotates on a turntable, so it can aim at the goal without turning the robot. Powerful but one of the hardest mechanisms to build and program.",
+    "pairsWith": [
+      "Hooded flywheel shooter",
+      "Vision targeting"
+    ],
+    "cdQuery": "turret shooter",
+    "vsTerm": "turret",
+    "guides": [
+      {
+        "page": "/design-handbook/design-writeups/designing-for-controllability/",
+        "why": "Designing mechanisms that are easy to control in code"
+      },
+      {
+        "page": "/learning-course/stage1/1b/gears/",
+        "why": "Gear basics for gearboxes"
+      },
+      {
+        "page": "/learning-course/stage2/2a/introduction/",
+        "why": "FRCDesign's step-by-step shooter design project"
+      }
+    ],
+    "interface": {
+      "mountsOn": [
+        "frame"
+      ],
+      "provides": [],
+      "pieceIn": "low",
+      "pieceOut": "score",
+      "motors": 4,
+      "pneumatics": false,
+      "control": "aim"
+    },
+    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "estimate": {
+      "weightLb": 20,
+      "costUsd": [
+        1200,
+        2500
+      ],
+      "note": "Rough demo estimate, not a quote. Check real parts and prices."
+    },
+    "parts": [
+      {
+        "name": "Brushless motor + controller",
+        "vendor": "WCP",
+        "query": "kraken x60"
+      },
+      {
+        "name": "Flywheel weights / wheels",
+        "vendor": "WCP",
+        "query": "flywheel"
+      },
+      {
+        "name": "Turret bearing",
+        "vendor": "WCP",
+        "query": "turret bearing"
+      },
+      {
+        "name": "Timing belts and pulleys",
+        "vendor": "WCP",
+        "query": "htd belt"
+      }
+    ]
+  },
+  {
+    "id": "fixed-shooter",
+    "category": "shooter",
+    "name": "Fixed-angle shooter",
+    "type": "Flywheel",
+    "tags": [
+      "flywheel",
+      "fixed angle",
+      "simple"
+    ],
+    "ratings": {
+      "cost": 4,
+      "buildTime": 4,
+      "complexity": 5,
+      "effectiveness": 3,
+      "weight": 4,
+      "manufacturing": 4,
+      "reliability": 5,
+      "packaging": 4,
+      "robustness": 4,
+      "programming": 5,
+      "serviceability": 4
+    },
+    "summary": "A flywheel at one set angle. Simple and reliable, but it only scores well from a few spots on the field.",
+    "pairsWith": [
+      "Indexer / serializer",
+      "Under-the-bumper intake"
+    ],
+    "cdQuery": "fixed angle shooter",
+    "vsTerm": "fixed shooter",
+    "guides": [
+      {
+        "page": "/learning-course/stage2/2a/ball-trajectory/",
+        "why": "Working out the shot angle and arc"
+      },
+      {
+        "page": "/learning-course/stage2/2a/exit-velocity/",
+        "why": "How fast the game piece leaves, and how to get there"
+      },
+      {
+        "page": "/learning-course/stage2/2a/introduction/",
+        "why": "FRCDesign's step-by-step shooter design project"
+      }
+    ],
+    "interface": {
+      "mountsOn": [
+        "frame"
+      ],
+      "provides": [],
+      "pieceIn": "low",
+      "pieceOut": "score",
+      "motors": 2,
+      "pneumatics": false,
+      "control": "velocity"
+    },
+    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "estimate": {
+      "weightLb": 9,
+      "costUsd": [
+        400,
+        800
+      ],
+      "note": "Rough demo estimate, not a quote. Check real parts and prices."
+    },
+    "parts": [
+      {
+        "name": "Brushless motor + controller",
+        "vendor": "WCP",
+        "query": "kraken x60"
+      },
+      {
+        "name": "Flywheel weights / wheels",
+        "vendor": "WCP",
+        "query": "flywheel"
+      },
+      {
+        "name": "Timing belts and pulleys",
+        "vendor": "WCP",
+        "query": "htd belt"
+      },
+      {
+        "name": "Polycarbonate plate",
+        "vendor": "AndyMark",
+        "query": "polycarbonate"
+      }
+    ]
+  },
+  {
+    "id": "catapult",
+    "category": "shooter",
+    "name": "Catapult",
+    "type": "Catapult",
+    "tags": [
+      "catapult",
+      "arm",
+      "spring or motor"
+    ],
+    "ratings": {
+      "cost": 3,
+      "buildTime": 3,
+      "complexity": 3,
+      "effectiveness": 3,
+      "weight": 3,
+      "manufacturing": 3,
+      "reliability": 3,
+      "packaging": 3,
+      "robustness": 2,
+      "programming": 3,
+      "serviceability": 2
+    },
+    "summary": "An arm swings fast to throw the game piece. Good for big or odd-shaped game pieces, but slower to reload than a flywheel.",
+    "pairsWith": [
+      "Pivoting arm",
+      "Ground intake"
+    ],
+    "cdQuery": "catapult",
+    "vsTerm": "catapult",
+    "guides": [
+      {
+        "page": "/learning-course/stage1/1b/torque-speed/",
+        "why": "Torque vs speed: sizing a motor and gear ratio for the load"
+      },
+      {
+        "page": "/learning-course/stage2/2b/strength/",
+        "why": "Making the arm strong enough for hits and loads"
+      }
+    ],
+    "interface": {
+      "mountsOn": [
+        "frame"
+      ],
+      "provides": [],
+      "pieceIn": "low",
+      "pieceOut": "score",
+      "motors": 1,
+      "pneumatics": false,
+      "control": "position"
+    },
+    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "estimate": {
+      "weightLb": 12,
+      "costUsd": [
+        400,
+        900
+      ],
+      "note": "Rough demo estimate, not a quote. Check real parts and prices."
+    },
+    "parts": [
+      {
+        "name": "Brushless motor + controller",
+        "vendor": "WCP",
+        "query": "kraken x60"
+      },
+      {
+        "name": "Planetary gearbox",
+        "vendor": "REV",
+        "query": "maxplanetary"
+      },
+      {
+        "name": "Aluminum tube (2x1)",
+        "vendor": "WCP",
+        "query": "aluminum tube"
+      },
+      {
+        "name": "Hex shaft and bearings",
+        "vendor": "WCP",
+        "query": "hex shaft"
+      }
+    ]
+  },
+  {
+    "id": "cascade-elevator",
+    "category": "elevator",
+    "name": "Cascade elevator",
+    "type": "Elevator",
+    "tags": [
+      "cascade",
+      "multi-stage",
+      "rope or chain"
+    ],
+    "ratings": {
+      "cost": 3,
+      "buildTime": 3,
+      "complexity": 3,
+      "effectiveness": 4,
+      "weight": 3,
+      "manufacturing": 3,
+      "reliability": 4,
+      "packaging": 3,
+      "robustness": 3,
+      "programming": 3,
+      "serviceability": 3
+    },
+    "summary": "Each stage is pulled up by the one below it, so all stages move together. The most common FRC elevator, with lots of COTS kits available.",
+    "pairsWith": [
+      "Wrist / end effector",
+      "Pivoting arm"
+    ],
+    "cdQuery": "cascade elevator",
+    "vsTerm": "cascade elevator",
+    "fdExamples": "/mechanism-examples/elevator/cascade/",
+    "guides": [
+      {
+        "page": "/learning-course/stage2/2d/introduction/",
+        "why": "FRCDesign's cascade elevator design project"
+      },
+      {
+        "page": "/learning-course/stage2/2d/rigging/",
+        "why": "How the rope or chain is run so the stages move together"
+      },
+      {
+        "page": "/learning-course/stage2/2d/elevator-blocks/",
+        "why": "Bearing blocks that let each stage slide"
+      },
+      {
+        "page": "/learning-course/stage2/2d/cable-ends/",
+        "why": "Attaching cable ends securely"
+      },
+      {
+        "page": "/learning-course/stage2/2d/drive-system/",
+        "why": "Motor and gearing to lift the elevator"
+      },
+      {
+        "page": "/mechanism-examples/elevator/cascade/",
+        "why": "Real cascade elevators, with CAD"
+      }
+    ],
+    "interface": {
+      "mountsOn": [
+        "frame"
+      ],
+      "provides": [
+        "carriage"
+      ],
+      "pieceIn": "none",
+      "pieceOut": "none",
+      "motors": 2,
+      "pneumatics": false,
+      "control": "position"
+    },
+    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "estimate": {
+      "weightLb": 18,
+      "costUsd": [
+        600,
+        1200
+      ],
+      "note": "Rough demo estimate, not a quote. Check real parts and prices."
+    },
+    "parts": [
+      {
+        "name": "Elevator kit",
+        "vendor": "The Thrifty Bot",
+        "query": "elevator"
+      },
+      {
+        "name": "Brushless motor + controller",
+        "vendor": "WCP",
+        "query": "kraken x60"
+      },
+      {
+        "name": "Dyneema rope / rigging",
+        "vendor": "WCP",
+        "query": "dyneema"
+      },
+      {
+        "name": "Bearing blocks",
+        "vendor": "WCP",
+        "query": "bearing block"
+      }
+    ]
+  },
+  {
+    "id": "continuous-elevator",
+    "category": "elevator",
+    "name": "Continuous elevator",
+    "type": "Elevator",
+    "tags": [
+      "continuous",
+      "multi-stage",
+      "carriage first"
+    ],
+    "ratings": {
+      "cost": 2,
+      "buildTime": 2,
+      "complexity": 2,
+      "effectiveness": 5,
+      "weight": 3,
+      "manufacturing": 2,
+      "reliability": 3,
+      "packaging": 3,
+      "robustness": 3,
+      "programming": 2,
+      "serviceability": 2
+    },
+    "summary": "The carriage rides all the way up the first stage before the next stage moves. Useful when the mechanism has to reach low and high quickly, but rigging is harder.",
+    "pairsWith": [
+      "Wrist / end effector"
+    ],
+    "cdQuery": "continuous elevator",
+    "vsTerm": "continuous elevator",
+    "fdExamples": "/mechanism-examples/elevator/continuous/",
+    "guides": [
+      {
+        "page": "/learning-course/stage2/2d/rigging/",
+        "why": "How the rope or chain is run so the stages move together"
+      },
+      {
+        "page": "/learning-course/stage2/2d/chain-attachment/",
+        "why": "Attaching the chain to the carriage"
+      },
+      {
+        "page": "/mechanism-examples/elevator/continuous/",
+        "why": "Real continuous elevators from top teams, with CAD"
+      }
+    ],
+    "interface": {
+      "mountsOn": [
+        "frame"
+      ],
+      "provides": [
+        "carriage"
+      ],
+      "pieceIn": "none",
+      "pieceOut": "none",
+      "motors": 2,
+      "pneumatics": false,
+      "control": "position"
+    },
+    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "estimate": {
+      "weightLb": 20,
+      "costUsd": [
+        800,
+        1500
+      ],
+      "note": "Rough demo estimate, not a quote. Check real parts and prices."
+    },
+    "parts": [
+      {
+        "name": "Elevator kit",
+        "vendor": "The Thrifty Bot",
+        "query": "elevator"
+      },
+      {
+        "name": "Brushless motor + controller",
+        "vendor": "WCP",
+        "query": "kraken x60"
+      },
+      {
+        "name": "#25 chain and sprockets",
+        "vendor": "WCP",
+        "query": "25 chain"
+      },
+      {
+        "name": "Bearing blocks",
+        "vendor": "WCP",
+        "query": "bearing block"
+      }
+    ]
+  },
+  {
+    "id": "single-stage-elevator",
+    "category": "elevator",
+    "name": "Single-stage elevator",
+    "type": "Elevator",
+    "tags": [
+      "single stage",
+      "simple",
+      "chain"
+    ],
+    "ratings": {
+      "cost": 4,
+      "buildTime": 4,
+      "complexity": 5,
+      "effectiveness": 3,
+      "weight": 4,
+      "manufacturing": 4,
+      "reliability": 5,
+      "packaging": 4,
+      "robustness": 4,
+      "programming": 4,
+      "serviceability": 4
+    },
+    "summary": "One carriage on one set of rails. Easy to build and very reliable, but it can only reach as high as the robot is tall.",
+    "pairsWith": [
+      "Fixed shooter",
+      "Claw"
+    ],
+    "cdQuery": "single stage elevator",
+    "vsTerm": "single stage elevator",
+    "guides": [
+      {
+        "page": "/learning-course/stage2/2d/introduction/",
+        "why": "FRCDesign's cascade elevator design project"
+      },
+      {
+        "page": "/learning-course/stage2/2d/elevator-blocks/",
+        "why": "Bearing blocks that let each stage slide"
+      },
+      {
+        "page": "/learning-course/stage2/2d/chain-attachment/",
+        "why": "Attaching the chain to the carriage"
+      }
+    ],
+    "interface": {
+      "mountsOn": [
+        "frame"
+      ],
+      "provides": [
+        "carriage"
+      ],
+      "pieceIn": "none",
+      "pieceOut": "none",
+      "motors": 1,
+      "pneumatics": false,
+      "control": "position"
+    },
+    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "estimate": {
+      "weightLb": 10,
+      "costUsd": [
+        300,
+        600
+      ],
+      "note": "Rough demo estimate, not a quote. Check real parts and prices."
+    },
+    "parts": [
+      {
+        "name": "Aluminum tube (2x1)",
+        "vendor": "WCP",
+        "query": "aluminum tube"
+      },
+      {
+        "name": "Brushless motor + controller",
+        "vendor": "WCP",
+        "query": "kraken x60"
+      },
+      {
+        "name": "#25 chain and sprockets",
+        "vendor": "WCP",
+        "query": "25 chain"
+      },
+      {
+        "name": "Bearing blocks",
+        "vendor": "WCP",
+        "query": "bearing block"
+      }
+    ]
+  },
+  {
+    "id": "single-arm",
+    "category": "arm",
+    "name": "Single-jointed arm",
+    "type": "Pivot arm",
+    "tags": [
+      "pivot",
+      "dead axle",
+      "arm"
+    ],
+    "ratings": {
+      "cost": 4,
+      "buildTime": 4,
+      "complexity": 4,
+      "effectiveness": 3,
+      "weight": 4,
+      "manufacturing": 4,
+      "reliability": 4,
+      "packaging": 4,
+      "robustness": 3,
+      "programming": 3,
+      "serviceability": 4
+    },
+    "summary": "One arm on one pivot. The arm swings on a fixed (dead) axle, driven by a motor through chain, belt, or gears. The most common FRC arm.",
+    "pairsWith": [
+      "Wrist / end effector",
+      "Claw"
+    ],
+    "cdQuery": "dead axle arm pivot",
+    "vsTerm": "single jointed arm",
+    "fdExamples": "/mechanism-examples/pivots/",
+    "guides": [
+      {
+        "page": "/learning-course/stage2/2b/introduction/",
+        "why": "FRCDesign's dead axle pivot design project"
+      },
+      {
+        "page": "/learning-course/stage2/2b/backlash/",
+        "why": "Removing slop so the arm holds its position"
+      },
+      {
+        "page": "/learning-course/stage2/2b/power-transmission/",
+        "why": "Gearing the arm motor for enough torque"
+      },
+      {
+        "page": "/learning-course/stage2/2b/strength/",
+        "why": "Making the arm strong enough for hits and loads"
+      },
+      {
+        "page": "/learning-course/stage2/2b/tensioning/",
+        "why": "Tensioning the chain or belt that drives the arm"
+      },
+      {
+        "page": "/mechanism-examples/pivots/",
+        "why": "Real arm pivots from top teams, with CAD"
+      }
+    ],
+    "interface": {
+      "mountsOn": [
+        "frame",
+        "carriage"
+      ],
+      "provides": [
+        "arm-end"
+      ],
+      "pieceIn": "none",
+      "pieceOut": "none",
+      "motors": 1,
+      "pneumatics": false,
+      "control": "position"
+    },
+    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "estimate": {
+      "weightLb": 10,
+      "costUsd": [
+        400,
+        800
+      ],
+      "note": "Rough demo estimate, not a quote. Check real parts and prices."
+    },
+    "parts": [
+      {
+        "name": "Brushless motor + controller",
+        "vendor": "WCP",
+        "query": "kraken x60"
+      },
+      {
+        "name": "Planetary gearbox",
+        "vendor": "REV",
+        "query": "maxplanetary"
+      },
+      {
+        "name": "#25 chain and sprockets",
+        "vendor": "WCP",
+        "query": "25 chain"
+      },
+      {
+        "name": "Aluminum tube (2x1)",
+        "vendor": "WCP",
+        "query": "aluminum tube"
+      }
+    ]
+  },
+  {
+    "id": "double-arm",
+    "category": "arm",
+    "name": "Double-jointed arm",
+    "type": "Pivot arm",
+    "tags": [
+      "two joints",
+      "arm",
+      "reach"
+    ],
+    "ratings": {
+      "cost": 2,
+      "buildTime": 1,
+      "complexity": 1,
+      "effectiveness": 5,
+      "weight": 2,
+      "manufacturing": 2,
+      "reliability": 2,
+      "packaging": 2,
+      "robustness": 1,
+      "programming": 1,
+      "serviceability": 2
+    },
+    "summary": "Two arm sections with two pivots, like a shoulder and elbow. Reaches almost anywhere, but is heavy, hard to control, and needs careful code.",
+    "pairsWith": [
+      "Claw",
+      "Wrist / end effector"
+    ],
+    "cdQuery": "double jointed arm",
+    "vsTerm": "double jointed arm",
+    "guides": [
+      {
+        "page": "/design-handbook/design-writeups/designing-for-controllability/",
+        "why": "Designing mechanisms that are easy to control in code"
+      },
+      {
+        "page": "/learning-course/stage2/2b/backlash/",
+        "why": "Removing slop so the arm holds its position"
+      },
+      {
+        "page": "/learning-course/stage2/2b/strength/",
+        "why": "Making the arm strong enough for hits and loads"
+      }
+    ],
+    "interface": {
+      "mountsOn": [
+        "frame"
+      ],
+      "provides": [
+        "arm-end"
+      ],
+      "pieceIn": "none",
+      "pieceOut": "none",
+      "motors": 2,
+      "pneumatics": false,
+      "control": "position"
+    },
+    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "estimate": {
+      "weightLb": 18,
+      "costUsd": [
+        900,
+        1800
+      ],
+      "note": "Rough demo estimate, not a quote. Check real parts and prices."
+    },
+    "parts": [
+      {
+        "name": "Brushless motor + controller",
+        "vendor": "WCP",
+        "query": "kraken x60"
+      },
+      {
+        "name": "Planetary gearbox",
+        "vendor": "REV",
+        "query": "maxplanetary"
+      },
+      {
+        "name": "#25 chain and sprockets",
+        "vendor": "WCP",
+        "query": "25 chain"
+      },
+      {
+        "name": "Aluminum tube (2x1)",
+        "vendor": "WCP",
+        "query": "aluminum tube"
+      },
+      {
+        "name": "Absolute encoders",
+        "vendor": "REV",
+        "query": "through bore encoder"
+      }
+    ]
+  },
+  {
+    "id": "fourbar-arm",
+    "category": "arm",
+    "name": "Four-bar linkage arm",
+    "type": "Linkage",
+    "tags": [
+      "four-bar",
+      "linkage",
+      "stays level"
+    ],
+    "ratings": {
+      "cost": 3,
+      "buildTime": 3,
+      "complexity": 3,
+      "effectiveness": 3,
+      "weight": 3,
+      "manufacturing": 3,
+      "reliability": 4,
+      "packaging": 3,
+      "robustness": 3,
+      "programming": 3,
+      "serviceability": 3
+    },
+    "summary": "Two parallel bars keep the end of the arm level as it moves. Good when the mechanism on the end must not tilt.",
+    "pairsWith": [
+      "Claw",
+      "Roller end effector"
+    ],
+    "cdQuery": "four bar arm",
+    "vsTerm": "four bar arm",
+    "guides": [
+      {
+        "page": "/learning-course/stage2/2b/strength/",
+        "why": "Making the arm strong enough for hits and loads"
+      },
+      {
+        "page": "/learning-course/stage2/2b/power-transmission/",
+        "why": "Gearing the arm motor for enough torque"
+      }
+    ],
+    "interface": {
+      "mountsOn": [
+        "frame",
+        "carriage"
+      ],
+      "provides": [
+        "arm-end"
+      ],
+      "pieceIn": "none",
+      "pieceOut": "none",
+      "motors": 1,
+      "pneumatics": false,
+      "control": "position"
+    },
+    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "estimate": {
+      "weightLb": 12,
+      "costUsd": [
+        400,
+        900
+      ],
+      "note": "Rough demo estimate, not a quote. Check real parts and prices."
+    },
+    "parts": [
+      {
+        "name": "Brushless motor + controller",
+        "vendor": "WCP",
+        "query": "kraken x60"
+      },
+      {
+        "name": "Planetary gearbox",
+        "vendor": "REV",
+        "query": "maxplanetary"
+      },
+      {
+        "name": "Aluminum tube (2x1)",
+        "vendor": "WCP",
+        "query": "aluminum tube"
+      },
+      {
+        "name": "Bearing blocks",
+        "vendor": "WCP",
+        "query": "bearing block"
+      }
+    ]
+  },
+  {
+    "id": "telescoping-arm",
+    "category": "arm",
+    "name": "Telescoping arm",
+    "type": "Telescoping",
+    "tags": [
+      "telescoping",
+      "extending",
+      "pivot"
+    ],
+    "ratings": {
+      "cost": 2,
+      "buildTime": 2,
+      "complexity": 2,
+      "effectiveness": 4,
+      "weight": 3,
+      "manufacturing": 2,
+      "reliability": 2,
+      "packaging": 2,
+      "robustness": 2,
+      "programming": 2,
+      "serviceability": 2
+    },
+    "summary": "An arm that pivots and also extends in and out. Reaches far without a huge robot, but combines the hard parts of arms and elevators.",
+    "pairsWith": [
+      "Claw",
+      "Wrist / end effector"
+    ],
+    "cdQuery": "telescoping arm",
+    "vsTerm": "telescoping arm",
+    "guides": [
+      {
+        "page": "/learning-course/stage2/2d/rigging/",
+        "why": "How the rope or chain is run so the stages move together"
+      },
+      {
+        "page": "/learning-course/stage2/2b/introduction/",
+        "why": "FRCDesign's dead axle pivot design project"
+      },
+      {
+        "page": "/design-handbook/design-writeups/designing-for-controllability/",
+        "why": "Designing mechanisms that are easy to control in code"
+      }
+    ],
+    "interface": {
+      "mountsOn": [
+        "frame"
+      ],
+      "provides": [
+        "arm-end"
+      ],
+      "pieceIn": "none",
+      "pieceOut": "none",
+      "motors": 2,
+      "pneumatics": false,
+      "control": "position"
+    },
+    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "estimate": {
+      "weightLb": 16,
+      "costUsd": [
+        800,
+        1500
+      ],
+      "note": "Rough demo estimate, not a quote. Check real parts and prices."
+    },
+    "parts": [
+      {
+        "name": "Brushless motor + controller",
+        "vendor": "WCP",
+        "query": "kraken x60"
+      },
+      {
+        "name": "Planetary gearbox",
+        "vendor": "REV",
+        "query": "maxplanetary"
+      },
+      {
+        "name": "Dyneema rope / rigging",
+        "vendor": "WCP",
+        "query": "dyneema"
+      },
+      {
+        "name": "Aluminum tube (2x1)",
+        "vendor": "WCP",
+        "query": "aluminum tube"
+      }
+    ]
+  },
+  {
+    "id": "swerve",
+    "category": "drivebase",
+    "name": "Swerve drive",
+    "type": "Holonomic",
+    "tags": [
+      "swerve",
+      "COTS modules",
+      "drive any direction"
+    ],
+    "ratings": {
+      "cost": 1,
+      "buildTime": 2,
+      "complexity": 1,
+      "effectiveness": 5,
+      "weight": 3,
+      "manufacturing": 3,
+      "reliability": 3,
+      "packaging": 4,
+      "robustness": 3,
+      "programming": 2,
+      "serviceability": 3
+    },
+    "summary": "Each wheel steers and drives on its own, so the robot can move in any direction while facing any way. The standard for top teams, with COTS modules available.",
+    "pairsWith": [
+      "Any mechanism"
+    ],
+    "cdQuery": "swerve drive",
+    "vsTerm": "swerve",
+    "fdExamples": "/mechanism-examples/drivebase/swerve/",
+    "guides": [
+      {
+        "page": "/mechanism-examples/drivebase/swerve/",
+        "why": "Real swerve drivebases from top teams, with CAD"
+      },
+      {
+        "page": "/mechanism-examples/drivebase/swerve/2910_2023_dt/",
+        "why": "2910's 2023 swerve drivebase, explained"
+      },
+      {
+        "page": "/learning-course/stage1/1b/motors/",
+        "why": "Choosing FRC motors"
+      },
+      {
+        "page": "/design-handbook/structure/structure/",
+        "why": "Frame and structure design"
+      }
+    ],
+    "interface": {
+      "mountsOn": [],
+      "provides": [
+        "frame"
+      ],
+      "pieceIn": "none",
+      "pieceOut": "none",
+      "motors": 8,
+      "pneumatics": false,
+      "control": "position"
+    },
+    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "estimate": {
+      "weightLb": 45,
+      "costUsd": [
+        2500,
+        4500
+      ],
+      "note": "Rough demo estimate, not a quote. Check real parts and prices."
+    },
+    "parts": [
+      {
+        "name": "Swerve modules",
+        "vendor": "Swerve Drive Specialties",
+        "query": "mk4i"
+      },
+      {
+        "name": "Brushless motor + controller",
+        "vendor": "WCP",
+        "query": "kraken x60"
+      },
+      {
+        "name": "Aluminum tube (2x1)",
+        "vendor": "WCP",
+        "query": "aluminum tube"
+      },
+      {
+        "name": "Gyro (IMU)",
+        "vendor": "REV",
+        "query": "gyro"
+      }
+    ]
+  },
+  {
+    "id": "tank-wcd",
+    "category": "drivebase",
+    "name": "West coast / tank drive",
+    "type": "Tank",
+    "tags": [
+      "tank",
+      "west coast",
+      "pushing power"
+    ],
+    "ratings": {
+      "cost": 4,
+      "buildTime": 4,
+      "complexity": 5,
+      "effectiveness": 3,
+      "weight": 3,
+      "manufacturing": 4,
+      "reliability": 5,
+      "packaging": 3,
+      "robustness": 5,
+      "programming": 5,
+      "serviceability": 5
+    },
+    "summary": "Wheels on each side are chained or belted together, like a tank. Simple, tough, and strong in pushing matches, but it can't move sideways.",
+    "pairsWith": [
+      "Any mechanism"
+    ],
+    "cdQuery": "west coast drive",
+    "vsTerm": "tank drive",
+    "guides": [
+      {
+        "page": "/learning-course/stage1/1b/gears/",
+        "why": "Gear basics for gearboxes"
+      },
+      {
+        "page": "/learning-course/stage1/1b/chain/",
+        "why": "Chain basics: sizes, tensioning, and when to use it"
+      },
+      {
+        "page": "/learning-course/stage1/1b/torque-speed/",
+        "why": "Torque vs speed: sizing a motor and gear ratio for the load"
+      },
+      {
+        "page": "/design-handbook/structure/structure/",
+        "why": "Frame and structure design"
+      }
+    ],
+    "interface": {
+      "mountsOn": [],
+      "provides": [
+        "frame"
+      ],
+      "pieceIn": "none",
+      "pieceOut": "none",
+      "motors": 4,
+      "pneumatics": false,
+      "control": "simple"
+    },
+    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "estimate": {
+      "weightLb": 40,
+      "costUsd": [
+        800,
+        1600
+      ],
+      "note": "Rough demo estimate, not a quote. Check real parts and prices."
+    },
+    "parts": [
+      {
+        "name": "Drive gearbox",
+        "vendor": "WCP",
+        "query": "gearbox"
+      },
+      {
+        "name": "Brushless motor + controller",
+        "vendor": "WCP",
+        "query": "kraken x60"
+      },
+      {
+        "name": "Aluminum tube (2x1)",
+        "vendor": "WCP",
+        "query": "aluminum tube"
+      },
+      {
+        "name": "Drive wheels",
+        "vendor": "AndyMark",
+        "query": "traction wheel"
+      }
+    ]
+  },
+  {
+    "id": "mecanum-drive",
+    "category": "drivebase",
+    "name": "Mecanum drive",
+    "type": "Holonomic",
+    "tags": [
+      "mecanum",
+      "strafe",
+      "cheap holonomic"
+    ],
+    "ratings": {
+      "cost": 4,
+      "buildTime": 4,
+      "complexity": 4,
+      "effectiveness": 2,
+      "weight": 4,
+      "manufacturing": 4,
+      "reliability": 3,
+      "packaging": 4,
+      "robustness": 2,
+      "programming": 4,
+      "serviceability": 3
+    },
+    "summary": "Angled rollers on each wheel let the robot slide sideways. Cheaper and simpler than swerve, but easy to push around and slower.",
+    "pairsWith": [
+      "Any mechanism"
+    ],
+    "cdQuery": "mecanum drive",
+    "vsTerm": "mecanum drive",
+    "guides": [
+      {
+        "page": "/learning-course/stage1/1b/torque-speed/",
+        "why": "Torque vs speed: sizing a motor and gear ratio for the load"
+      },
+      {
+        "page": "/learning-course/stage1/1b/motors/",
+        "why": "Choosing FRC motors"
+      }
+    ],
+    "interface": {
+      "mountsOn": [],
+      "provides": [
+        "frame"
+      ],
+      "pieceIn": "none",
+      "pieceOut": "none",
+      "motors": 4,
+      "pneumatics": false,
+      "control": "simple"
+    },
+    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "estimate": {
+      "weightLb": 38,
+      "costUsd": [
+        700,
+        1300
+      ],
+      "note": "Rough demo estimate, not a quote. Check real parts and prices."
+    },
+    "parts": [
+      {
+        "name": "Mecanum wheels",
+        "vendor": "AndyMark",
+        "query": "mecanum wheel"
+      },
+      {
+        "name": "Drive gearbox",
+        "vendor": "WCP",
+        "query": "gearbox"
+      },
+      {
+        "name": "Brushless motor + controller",
+        "vendor": "WCP",
+        "query": "kraken x60"
+      },
+      {
+        "name": "Aluminum tube (2x1)",
+        "vendor": "WCP",
+        "query": "aluminum tube"
+      }
+    ]
+  },
+  {
+    "id": "kitbot",
+    "category": "drivebase",
+    "name": "KitBot chassis",
+    "type": "Tank",
+    "tags": [
+      "kit of parts",
+      "rookie friendly",
+      "tank"
+    ],
+    "ratings": {
+      "cost": 5,
+      "buildTime": 5,
+      "complexity": 5,
+      "effectiveness": 2,
+      "weight": 3,
+      "manufacturing": 5,
+      "reliability": 4,
+      "packaging": 2,
+      "robustness": 4,
+      "programming": 5,
+      "serviceability": 5
+    },
+    "summary": "The tank drive chassis that comes in the FIRST kit of parts. Quick to build with hand tools; a good fallback or rookie drivebase.",
+    "pairsWith": [
+      "Simple intakes",
+      "Fixed shooter"
+    ],
+    "cdQuery": "kitbot chassis",
+    "vsTerm": "kitbot",
+    "guides": [
+      {
+        "page": "/learning-course/stage1/1b/gears/",
+        "why": "Gear basics for gearboxes"
+      },
+      {
+        "page": "/learning-course/stage1/1b/chain/",
+        "why": "Chain basics: sizes, tensioning, and when to use it"
+      }
+    ],
+    "interface": {
+      "mountsOn": [],
+      "provides": [
+        "frame"
+      ],
+      "pieceIn": "none",
+      "pieceOut": "none",
+      "motors": 4,
+      "pneumatics": false,
+      "control": "simple"
+    },
+    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "estimate": {
+      "weightLb": 35,
+      "costUsd": [
+        0,
+        400
+      ],
+      "note": "Rough demo estimate, not a quote. Check real parts and prices."
+    },
+    "parts": [
+      {
+        "name": "Kit of Parts chassis",
+        "vendor": "AndyMark",
+        "query": "kitbot"
+      },
+      {
+        "name": "Brushless motor + controller",
+        "vendor": "WCP",
+        "query": "kraken x60"
+      }
+    ]
+  },
+  {
+    "id": "telescoping-climber",
+    "category": "climber",
+    "name": "Telescoping hook climber",
+    "type": "Telescoping",
+    "tags": [
+      "telescoping",
+      "hooks",
+      "climb"
+    ],
+    "ratings": {
+      "cost": 3,
+      "buildTime": 3,
+      "complexity": 3,
+      "effectiveness": 4,
+      "weight": 3,
+      "manufacturing": 3,
+      "reliability": 3,
+      "packaging": 3,
+      "robustness": 3,
+      "programming": 3,
+      "serviceability": 3
+    },
+    "summary": "Tubes extend up to reach the bar, then pull the robot up. Needs strong motors and gearing because it lifts the whole robot.",
+    "pairsWith": [
+      "Winch",
+      "Ratchet lock"
+    ],
+    "cdQuery": "telescoping climber",
+    "vsTerm": "telescoping climber",
+    "guides": [
+      {
+        "page": "/learning-course/stage2/2d/rigging/",
+        "why": "How the rope or chain is run so the stages move together"
+      },
+      {
+        "page": "/learning-course/stage1/1b/torque-speed/",
+        "why": "Torque vs speed: sizing a motor and gear ratio for the load"
+      }
+    ],
+    "interface": {
+      "mountsOn": [
+        "frame"
+      ],
+      "provides": [],
+      "pieceIn": "none",
+      "pieceOut": "none",
+      "motors": 2,
+      "pneumatics": false,
+      "control": "position"
+    },
+    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "estimate": {
+      "weightLb": 10,
+      "costUsd": [
+        400,
+        800
+      ],
+      "note": "Rough demo estimate, not a quote. Check real parts and prices."
+    },
+    "parts": [
+      {
+        "name": "Aluminum tube (2x1)",
+        "vendor": "WCP",
+        "query": "aluminum tube"
+      },
+      {
+        "name": "Brushless motor + controller",
+        "vendor": "WCP",
+        "query": "kraken x60"
+      },
+      {
+        "name": "Dyneema rope / rigging",
+        "vendor": "WCP",
+        "query": "dyneema"
+      },
+      {
+        "name": "Climber hooks",
+        "vendor": "WCP",
+        "query": "climber"
+      }
+    ]
+  },
+  {
+    "id": "winch-climber",
+    "category": "climber",
+    "name": "Winch climber",
+    "type": "Winch",
+    "tags": [
+      "winch",
+      "rope",
+      "simple"
+    ],
+    "ratings": {
+      "cost": 4,
+      "buildTime": 4,
+      "complexity": 4,
+      "effectiveness": 3,
+      "weight": 4,
+      "manufacturing": 4,
+      "reliability": 4,
+      "packaging": 4,
+      "robustness": 4,
+      "programming": 4,
+      "serviceability": 4
+    },
+    "summary": "A motor winds a rope or strap onto a spool to pull the robot up. Simple and strong; a ratchet keeps the robot from falling when power cuts.",
+    "pairsWith": [
+      "Telescoping hook",
+      "Passive hook"
+    ],
+    "cdQuery": "winch climber",
+    "vsTerm": "winch climber",
+    "guides": [
+      {
+        "page": "/learning-course/stage1/1b/torque-speed/",
+        "why": "Torque vs speed: sizing a motor and gear ratio for the load"
+      },
+      {
+        "page": "/learning-course/stage1/1b/gears/",
+        "why": "Gear basics for gearboxes"
+      }
+    ],
+    "interface": {
+      "mountsOn": [
+        "frame"
+      ],
+      "provides": [],
+      "pieceIn": "none",
+      "pieceOut": "none",
+      "motors": 1,
+      "pneumatics": false,
+      "control": "simple"
+    },
+    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "estimate": {
+      "weightLb": 6,
+      "costUsd": [
+        150,
+        350
+      ],
+      "note": "Rough demo estimate, not a quote. Check real parts and prices."
+    },
+    "parts": [
+      {
+        "name": "Winch spool + ratchet",
+        "vendor": "AndyMark",
+        "query": "winch"
+      },
+      {
+        "name": "Brushless motor + controller",
+        "vendor": "WCP",
+        "query": "kraken x60"
+      },
+      {
+        "name": "Dyneema rope / rigging",
+        "vendor": "WCP",
+        "query": "dyneema"
+      }
+    ]
+  },
+  {
+    "id": "arm-climber",
+    "category": "climber",
+    "name": "Pivoting arm climber",
+    "type": "Pivot",
+    "tags": [
+      "arm",
+      "hook",
+      "pivot"
+    ],
+    "ratings": {
+      "cost": 3,
+      "buildTime": 3,
+      "complexity": 3,
+      "effectiveness": 4,
+      "weight": 3,
+      "manufacturing": 3,
+      "reliability": 3,
+      "packaging": 3,
+      "robustness": 3,
+      "programming": 3,
+      "serviceability": 3
+    },
+    "summary": "An arm swings up to hook the bar, then rotates to lift the robot. Can reuse the robot's scoring arm if it's strong enough.",
+    "pairsWith": [
+      "Single-jointed arm"
+    ],
+    "cdQuery": "climber arm",
+    "vsTerm": "arm climber",
+    "guides": [
+      {
+        "page": "/learning-course/stage2/2b/strength/",
+        "why": "Making the arm strong enough for hits and loads"
+      },
+      {
+        "page": "/learning-course/stage2/2b/power-transmission/",
+        "why": "Gearing the arm motor for enough torque"
+      },
+      {
+        "page": "/learning-course/stage1/1b/torque-speed/",
+        "why": "Torque vs speed: sizing a motor and gear ratio for the load"
+      }
+    ],
+    "interface": {
+      "mountsOn": [
+        "frame",
+        "arm-end"
+      ],
+      "provides": [],
+      "pieceIn": "none",
+      "pieceOut": "none",
+      "motors": 1,
+      "pneumatics": false,
+      "control": "position"
+    },
+    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "estimate": {
+      "weightLb": 9,
+      "costUsd": [
+        300,
+        700
+      ],
+      "note": "Rough demo estimate, not a quote. Check real parts and prices."
+    },
+    "parts": [
+      {
+        "name": "Brushless motor + controller",
+        "vendor": "WCP",
+        "query": "kraken x60"
+      },
+      {
+        "name": "Planetary gearbox",
+        "vendor": "REV",
+        "query": "maxplanetary"
+      },
+      {
+        "name": "Aluminum tube (2x1)",
+        "vendor": "WCP",
+        "query": "aluminum tube"
+      },
+      {
+        "name": "Climber hooks",
+        "vendor": "WCP",
+        "query": "climber"
+      }
+    ]
+  }
+]

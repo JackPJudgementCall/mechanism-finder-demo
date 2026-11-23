@@ -1,0 +1,6 @@
+node_modules/
+# Downloaded copies of Chief Delphi / FRCDesign / The Blue Alliance pages and AI results (rebuilt on demand)
+cache/
+# Team votes, comments, and decisions saved on this computer
+team-data.json
+*.log

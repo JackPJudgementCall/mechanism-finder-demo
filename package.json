@@ -1,0 +1,19 @@
+{
+  "name": "frc-intake-throwaway-demo",
+  "version": "0.0.1",
+  "private": true,
+  "description": "THROWAWAY DEMO written by Claude. Not student work. Do not submit.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/math.test.js",
+    "eval:ai": "node tests/ai-search-eval.js",
+    "eval:tools": "node tests/ai-tools-eval.js"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}

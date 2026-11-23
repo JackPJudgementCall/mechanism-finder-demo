@@ -1,0 +1,50 @@
+# Mechanism Finder: THROWAWAY DEMO (not student work, do not submit)
+
+Written by Claude to show what a finished version could look like. Ratings and interface data are
+Claude's estimates, not research. Jack's real project is in `C:\Users\jackP\FRC-Intake-App`.
+
+## For Jack's robotics teacher
+
+This is a **preview**, built by an AI assistant (Claude), of the app Jack is proposing for his FRC final:
+a desktop tool that helps a team compare mechanisms (intakes, shooters, elevators, arms, drivebases, climbers)
+and decide which to build. **Jack is writing his own version himself**; this demo shows the goal. The ratings
+in it are placeholder estimates, not Jack's research.
+
+**To run it on Windows:**
+1. Install [Node.js](https://nodejs.org) (LTS).
+2. Download this repo (green **Code** button → **Download ZIP**), unzip it, and open a terminal in the folder.
+3. Run `npm install`, then `npm start`.
+
+Optional extras: The Blue Alliance team data needs a free TBA read API key in the environment variable
+`TBA_API_KEY`. The AI features (summaries, AI search, mentor, kickoff) need [Ollama](https://ollama.com)
+running with the `qwen3.5:4b` model. Everything else works without them.
+
+`npm test` runs 34 automatic checks of the ranking math, compatibility rules, and data.
+
+## Run
+- `npm start`: open the app
+- `npm test`: fast checks of the ranking math, compatibility rules, keyword backup, and data file (about 1 second)
+- `npm run eval:ai`: slow test of the local AI search on 20 requests (needs Ollama; 10–25 minutes)
+
+## What it does
+- 6 categories, 27 mechanisms, ranked by your priorities (7 basic + 4 advanced criteria)
+- Every card shows why it ranked there; every page has a "Why this score" table
+- Side-by-side compare (up to 4), with compatibility between different categories
+- Compatibility calculated from interface data (mounts, game piece handoff height, motors, pneumatics, control): `src/compat.js`
+- AI search (Ollama, qwen3.5:4b): plain English → category, priorities, hard rules, partner; plus a keyword backup (`ai-search.js`)
+- AI summaries of Chief Delphi, auto-started, cached 30 days, can be prepared in advance
+- FRCDesign expert guides (exact pages) and CAD examples, credited
+- Real season results (The Blue Alliance) for the teams in FRCDesign's examples
+- Works offline from saved copies; "Download everything for offline" button
+
+## Files
+- `main.js`: downloads, caching, Ollama summaries, window
+- `ai-search.js`: AI search + keyword backup
+- `src/renderer.js`: everything on screen
+- `src/scoring.js`, `src/compat.js`: the math (tested)
+- `data/mechanisms.json`: the data
+- `tests/`: `math.test.js` (fast) and `ai-search-eval.js` (slow, AI)
+
+If `npm start` says Electron failed to install (Node 24): unzip the cached
+`%LOCALAPPDATA%\electron\Cache\...\electron-v33.4.11-win32-x64.zip` into `node_modules\electron\dist`,
+then create `node_modules\electron\path.txt` containing `electron.exe`.

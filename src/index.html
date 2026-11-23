@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- Images may load from these sites only. Scripts still only from this app. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self' data: https://www.frcdesign.org https://i.imgur.com https://img.youtube.com https://cad.onshape.com https://www.chiefdelphi.com https://*.discourse-cdn.com">
+  <title>Mechanism Finder — THROWAWAY DEMO</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ribbon">Throwaway demo · written by Claude, not student work · ratings are made up · do not submit</div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"></span>
+      <span>Mechanism Finder</span>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="searchWrap" id="searchWrap">
+      <input id="search" type="search" placeholder="Search this category…">
+    </div>
+  </header>
+
+  <div id="viewIntakes" class="view">
+    <aside class="sidebar">
+      <section class="aiBoxSide">
+        <h4>Describe what you need</h4>
+        <textarea id="aiQuery" rows="3" placeholder="e.g. a complex arm that works simply with a cascade elevator, and it has to survive defense"></textarea>
+        <button id="aiGo" class="primary full">Find matches with AI</button>
+        <div id="aiStatus" class="hint"></div>
+      </section>
+      <section>
+        <h4>Your priorities</h4>
+        <p class="hint">How much each one matters to your team. 0 = ignore, 5 = critical. Hover a name to see what a 5 means.</p>
+        <div id="weights"></div>
+        <details id="advanced">
+          <summary>Advanced criteria</summary>
+          <div id="advWeights"></div>
+        </details>
+        <button id="resetWeights" class="textBtn">Reset priorities</button>
+      </section>
+      <section>
+        <h4>Type</h4>
+        <div id="typeChips" class="seg"></div>
+      </section>
+      <section>
+        <h4>Minimum reliability</h4>
+        <div id="relChips" class="seg"></div>
+      </section>
+      <section>
+        <h4>AI summaries</h4>
+        <p class="hint">Write every Chief Delphi summary now, in the background, so pages open instantly later. Takes about an hour; best left running while you do something else.</p>
+        <button id="preloadGo" class="textBtn">Prepare all summaries now</button>
+        <div id="preloadStatus" class="hint small"></div>
+      </section>
+      <section>
+        <h4>Offline</h4>
+        <p class="hint">Download every page, picture link, guide, and team result so the app works without Wi-Fi (like at competition). A few minutes.</p>
+        <button id="offlineGo" class="textBtn">Download everything for offline</button>
+        <div id="offlineStatus" class="hint small"></div>
+      </section>
+      <p class="hint small">Ratings are 1–5 where 5 is always best for you: cheapest, lightest, simplest, most reliable. They are demo estimates, not researched.</p>
+    </aside>
+    <main id="main" class="content"></main>
+  </div>
+
+  <div id="viewTeams" class="view hidden">
+    <main class="content narrow">
+      <h1 class="pageTitle">Team lookup</h1>
+      <p class="lede">Season results, robot photos, CAD and reveal videos from The Blue Alliance.</p>
+      <div class="teamForm">
+        <label>Team <input id="teamNum" type="number" value="2910"></label>
+        <label>Season <input id="teamYear" type="number" value="2025"></label>
+        <button id="teamGo" class="primary">Look up</button>
+      </div>
+      <div id="teamOut"></div>
+    </main>
+  </div>
+
+  <div id="viewBuilder" class="view hidden"><main class="content narrow wide" id="builderMain"></main></div>
+  <div id="viewKickoff" class="view hidden"><main class="content narrow" id="kickoffMain"></main></div>
+  <div id="viewMentor" class="view hidden"><main class="content narrow" id="mentorMain"></main></div>
+  <div id="viewTeam" class="view hidden"><main class="content narrow" id="teamMain"></main></div>
+
+  <!-- Order matters: builder.js uses compat.js; views-extra.js and renderer.js use all of them. -->
+  <script src="scoring.js"></script>
+  <script src="compat.js"></script>
+  <script src="calcs.js"></script>
+  <script src="builder.js"></script>
+  <script src="plan.js"></script>
+  <script src="views-extra.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>
