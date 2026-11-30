@@ -37,6 +37,8 @@
     }
   },
   "devDependencies": {
+    "@fontsource-variable/inter": "^5.1.0",
+    "@fontsource/poppins": "^5.1.0",
     "electron": "^33.2.0",
     "electron-builder": "^25.1.8",
     "three": "^0.170.0"

@@ -135,6 +135,13 @@ function section(title, sub) {
 
 function loading(text) { return el('p', text, 'hint loading'); }
 
+// The big "title slide" header used at the top of each page.
+function pageHeader(title, lede) {
+  const h = el('div', null, 'listHead');
+  h.append(el('h1', title, 'pageTitle'), el('p', lede, 'lede'));
+  return h;
+}
+
 // A picture card: image on top, caption under it, click opens the link in your browser.
 function mediaCard(img, caption, url, buttonText, sub) {
   const card = el('button', null, 'mcard');
@@ -933,8 +940,21 @@ function rerender() {
 
 // ---------- Sections and navigation ----------
 
-const NAV = [['mechanisms', 'Mechanisms'], ['builder', 'Robot builder'], ['kickoff', 'Kickoff'], ['mentor', 'Mentor'], ['team', 'Team'], ['teams', 'Team lookup']];
-const VIEW_EL = { mechanisms: 'viewIntakes', builder: 'viewBuilder', kickoff: 'viewKickoff', mentor: 'viewMentor', team: 'viewTeam', teams: 'viewTeams' };
+const NAV = [['mechanisms', 'Mechanisms'], ['builder', 'Robot builder'], ['kickoff', 'Kickoff'], ['mentor', 'Mentor'], ['team', 'Team'], ['teams', 'Team lookup'], ['learn', 'How it works']];
+const VIEW_EL = { mechanisms: 'viewIntakes', builder: 'viewBuilder', kickoff: 'viewKickoff', mentor: 'viewMentor', team: 'viewTeam', teams: 'viewTeams', learn: 'viewLearn' };
+
+// Light / dark mode, remembered on this computer (falls back to light if storage is unavailable).
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  $('themeBtn').textContent = theme === 'dark' ? '☀' : '☾';
+  try { localStorage.setItem('theme', theme); } catch { /* not saved; fine */ }
+}
+function initTheme() {
+  let saved = 'light';
+  try { saved = localStorage.getItem('theme') || 'light'; } catch { /* use light */ }
+  applyTheme(saved);
+  $('themeBtn').addEventListener('click', () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+}
 
 function showView(id) {
   for (const [v, elId] of Object.entries(VIEW_EL)) $(elId).classList.toggle('hidden', v !== id);
@@ -944,6 +964,7 @@ function showView(id) {
   if (id === 'kickoff' && !$('kickoffMain').children.length) renderKickoff();
   if (id === 'mentor') renderMentor();
   if (id === 'team') renderTeamView();
+  if (id === 'learn' && !$('learnMain').children.length) renderLearn();
 }
 
 // keepAi: true when the AI search itself switched the category.
@@ -980,6 +1001,7 @@ function categoryTabs() {
 }
 
 async function init() {
+  initTheme();
   mechanisms = await window.api.loadMechanisms();
 
   for (const [k, label] of CRITERIA) {

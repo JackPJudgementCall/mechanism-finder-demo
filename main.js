@@ -683,6 +683,18 @@ function createWindow() {
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.loadFile(path.join(__dirname, 'src', 'index.html'));
 
+  // Open a specific page on launch, for checking the look: DEMO_VIEW=detail | learn | builder | dark
+  const VIEW_JS = {
+    detail: "goMechanism(mechanisms.find(m => m.id === 'otb-full-width'))",
+    learn: "showView('learn')",
+    builder: "team.robot = { drivebase: 'swerve', intake: 'otb-full-width', shooter: 'hooded-flywheel', climber: 'winch-climber' }; showView('builder')",
+    dark: "applyTheme('dark')",
+    light: "applyTheme('light')",
+  };
+  if (VIEW_JS[process.env.DEMO_VIEW]) {
+    win.webContents.once('did-finish-load', () => setTimeout(() => win.webContents.executeJavaScript(VIEW_JS[process.env.DEMO_VIEW]).catch(() => {}), 1500));
+  }
+
   // Preview the 3D viewer on launch (set DEMO_SHOW3D=1), for checking how models look.
   if (process.env.DEMO_SHOW3D) {
     win.webContents.once('did-finish-load', () => setTimeout(() => win.webContents.executeJavaScript(
@@ -715,6 +727,8 @@ function createWindow() {
           showView('team'); await wait(300); log.push('team panels:' + document.querySelectorAll('#teamMain .panel').length);
           showView('kickoff'); await wait(200); log.push('kickoff ok');
           showView('mentor'); await wait(200); log.push('mentor ok');
+          showView('learn'); await wait(200); log.push('lessons:' + document.querySelectorAll('.lesson').length);
+          applyTheme('dark'); await wait(100); log.push('theme:' + document.documentElement.dataset.theme); applyTheme('light');
           showView('teams'); await wait(200);
           const html = binderHtml(); log.push('binder html:' + html.length);
           // 3D viewer: open 1678's slapdown intake and wait for the model to appear (needs it saved already).

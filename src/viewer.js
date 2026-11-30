@@ -108,7 +108,9 @@ function mount(model, stage, mine) {
   stage.replaceChildren(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x15171c);
+  // Background follows the light/dark theme (the --stage color in styles.css).
+  const stageColor = getComputedStyle(document.documentElement).getPropertyValue('--stage').trim() || '#eef1f6';
+  scene.background = new THREE.Color(stageColor);
   scene.add(new THREE.HemisphereLight(0xffffff, 0x2a2f3a, 2.4));
 
   // Metal parts look black without reflections to show; soften them so details stay visible.

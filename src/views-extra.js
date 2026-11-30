@@ -50,7 +50,7 @@ function applyWeights(w) {
 
 function renderTeamView() {
   const main = $('teamMain');
-  main.replaceChildren(el('h1', 'Team', 'pageTitle'), el('p', 'Your team\'s profile shapes the rankings and the robot builder. Votes, comments, and decisions are saved on this computer and go into the binder.', 'lede'));
+  main.replaceChildren(pageHeader('Team', 'Your team\'s profile shapes the rankings and the robot builder. Votes, comments, and decisions are saved on this computer and go into the binder.'));
   const p = team.profile;
 
   const prof = section('Team profile');
@@ -299,7 +299,7 @@ function buildCheck(pane, m) {
 
 function renderBuilder() {
   const main = $('builderMain');
-  main.replaceChildren(el('h1', 'Robot builder', 'pageTitle'), el('p', 'Pick one mechanism per job. The builder adds up weight, motors, and cost against your team profile, and checks that everything connects.', 'lede'));
+  main.replaceChildren(pageHeader('Robot builder', 'Pick one mechanism per job. The builder adds up weight, motors, and cost against your team profile, and checks that everything connects.'));
   const p = team.profile;
 
   const picksSec = section('Our robot', `limits from the Team page: ${p.weightLb} lb, ${p.motorSlots} motor slots, $${p.budget}`);
@@ -380,7 +380,7 @@ function renderBuilder() {
 
 function renderKickoff() {
   const main = $('kickoffMain');
-  main.replaceChildren(el('h1', 'Kickoff mode', 'pageTitle'), el('p', 'Paste the game overview and scoring sections of this season\'s game manual (a few pages). The local AI works out the game piece and the robot\'s jobs, and suggests mechanisms for each.', 'lede'));
+  main.replaceChildren(pageHeader('Kickoff mode', 'Paste the game overview and scoring sections of this season\'s game manual (a few pages). The local AI works out the game piece and the robot\'s jobs, and suggests mechanisms for each.'));
   const ta = document.createElement('textarea');
   ta.rows = 12; ta.placeholder = 'Paste game manual text here…';
   const go = el('button', 'Analyze the game', 'primary');
@@ -419,7 +419,7 @@ function renderKickoff() {
 const mentorLog = [];
 function renderMentor() {
   const main = $('mentorMain');
-  main.replaceChildren(el('h1', 'Ask a mentor', 'pageTitle'), el('p', 'Ask any FRC design question. The local AI answers from Chief Delphi posts and cites them, so you can check.', 'lede'));
+  main.replaceChildren(pageHeader('Ask a mentor', 'Ask any FRC design question. The local AI answers from Chief Delphi posts and cites them, so you can check.'));
   const log = el('div');
   for (const x of mentorLog) log.append(mentorBubble(x));
   const row = el('div', null, 'askRow');

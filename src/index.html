@@ -20,6 +20,7 @@
     <div class="searchWrap" id="searchWrap">
       <input id="search" type="search" placeholder="Search this category…">
     </div>
+    <button id="themeBtn" class="iconBtn" title="Switch light / dark mode">☾</button>
   </header>
 
   <div id="viewIntakes" class="view">
@@ -67,8 +68,10 @@
 
   <div id="viewTeams" class="view hidden">
     <main class="content narrow">
-      <h1 class="pageTitle">Team lookup</h1>
-      <p class="lede">Season results, robot photos, CAD and reveal videos from The Blue Alliance.</p>
+      <div class="listHead">
+        <h1 class="pageTitle">Team lookup</h1>
+        <p class="lede">Season results, robot photos, CAD and reveal videos from The Blue Alliance.</p>
+      </div>
       <div class="teamForm">
         <label>Team <input id="teamNum" type="number" value="2910"></label>
         <label>Season <input id="teamYear" type="number" value="2025"></label>
@@ -82,6 +85,7 @@
   <div id="viewKickoff" class="view hidden"><main class="content narrow" id="kickoffMain"></main></div>
   <div id="viewMentor" class="view hidden"><main class="content narrow" id="mentorMain"></main></div>
   <div id="viewTeam" class="view hidden"><main class="content narrow" id="teamMain"></main></div>
+  <div id="viewLearn" class="view hidden"><main class="content narrow" id="learnMain"></main></div>
 
   <!-- Order matters: builder.js uses compat.js; views-extra.js and renderer.js use all of them. -->
   <script src="scoring.js"></script>
@@ -90,6 +94,7 @@
   <script src="builder.js"></script>
   <script src="plan.js"></script>
   <script src="views-extra.js"></script>
+  <script src="learn.js"></script>
   <script src="renderer.js"></script>
   <script type="module" src="viewer.js"></script>
 </body>
