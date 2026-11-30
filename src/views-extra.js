@@ -284,8 +284,9 @@ function buildCheck(pane, m) {
       if (r.good.length) { out.append(el('div', 'Looks right', 'aiSub')); const ul = el('ul', null, 'aiPoints'); r.good.forEach(g => ul.append(el('li', g))); out.append(ul); }
       if (r.concerns.length) {
         out.append(el('div', 'Possible problems', 'aiSub'));
-        r.concerns.forEach(c => { const d = el('div', null, 'failure'); d.append(el('strong', c.issue), el('div', `Rule: ${c.rule}`, 'hint'), el('div', `Try: ${c.suggestion}`)); out.append(d); });
+        r.concerns.forEach(c => { const d = el('div', null, 'failure'); d.append(el('strong', c.issue), el('div', `What shows it: ${c.evidence}`, 'hint'), el('div', `Rule: ${c.rule}`, 'hint'), el('div', `Try: ${c.suggestion}`)); out.append(d); });
       }
+      if (r.cantTell?.length) { out.append(el('div', 'Can\'t tell from a photo (check these by testing)', 'aiSub')); const ul = el('ul', null, 'aiPoints'); r.cantTell.forEach(t => ul.append(el('li', t))); out.append(ul); }
       out.append(el('p', `Confidence: ${r.confidence}. A ${r.seconds}s look from a small local model at one photo: treat this as a second opinion, not a verdict.`, 'hint small'));
     };
     reader.readAsDataURL(f);

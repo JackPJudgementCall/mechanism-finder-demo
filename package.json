@@ -3,15 +3,41 @@
   "version": "0.0.1",
   "private": true,
   "description": "THROWAWAY DEMO written by Claude. Not student work. Do not submit.",
+  "author": "Claude (AI-built demo for Jack's FRC final)",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "test": "node --test tests/math.test.js",
     "eval:ai": "node tests/ai-search-eval.js",
-    "eval:tools": "node tests/ai-tools-eval.js"
+    "eval:tools": "node tests/ai-tools-eval.js",
+    "dist": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "demo.mechanismfinder",
+    "productName": "Mechanism Finder Demo",
+    "files": [
+      "main.js",
+      "preload.js",
+      "ai-search.js",
+      "ai-tools.js",
+      "src/**/*",
+      "data/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "portable",
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "Mechanism-Finder-Demo.exe"
+    },
+    "directories": {
+      "output": "dist"
+    }
   },
   "devDependencies": {
-    "electron": "^33.2.0"
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
   },
   "dependencies": {
     "zod": "^4.6.7"

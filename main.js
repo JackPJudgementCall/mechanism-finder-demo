@@ -11,7 +11,10 @@ const { z } = require('zod');
 const OLLAMA_URL = 'http://localhost:11434';
 const OLLAMA_MODEL = process.env.OLLAMA_MODEL || 'qwen3.5:4b';
 
-const CACHE_DIR = path.join(__dirname, 'cache');
+// Where saved files go. Running from source: next to the code. Installed as an .exe: the app's
+// own folder in AppData (the .exe itself is read-only).
+const DATA_DIR = app.isPackaged ? app.getPath('userData') : __dirname;
+const CACHE_DIR = path.join(DATA_DIR, 'cache');
 const ONE_DAY = 24 * 60 * 60 * 1000;
 
 // Read a secret from the environment, or (if this shell started before it was saved)
@@ -530,7 +533,7 @@ ipcMain.handle('ai:critique', (_e, imageBase64, mechName, guides) => queued(asyn
 
 // ---------- Team data (votes, comments, decisions, profile) ----------
 
-const TEAM_FILE = path.join(__dirname, 'team-data.json');
+const TEAM_FILE = path.join(DATA_DIR, 'team-data.json');
 ipcMain.handle('team:load', () => {
   try { return JSON.parse(fs.readFileSync(TEAM_FILE, 'utf8')); } catch { return null; }
 });

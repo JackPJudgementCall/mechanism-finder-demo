@@ -65,15 +65,19 @@ async function critique(imageBase64, mechName, rulesText) {
   const Schema = z.object({
     sees: z.string(),
     good: z.array(z.string()),
-    concerns: z.array(z.object({ issue: z.string(), rule: z.string(), suggestion: z.string() })),
+    concerns: z.array(z.object({ issue: z.string(), evidence: z.string(), rule: z.string(), suggestion: z.string() })),
+    cantTell: z.array(z.string()),
     confidence: z.enum(['low', 'medium', 'high']),
   });
+  // The first version turned every rule into a "concern" whether or not the photo showed it,
+  // so concerns now need visible evidence, and rules a photo can't check go in their own list.
   const system = `You review photos of FRC robot prototypes for a high school team.
-- sees: one sentence describing what is in the photo.
-- good: things that look right (0-4).
-- concerns: possible problems (0-5), each with the rule it relates to and a concrete suggestion.
+- sees: one sentence describing only what is clearly visible. Don't guess at details you can't make out.
+- good: things you can SEE that look right (0-4).
+- concerns: problems you can SEE (0-4). Each needs "evidence": what in the photo shows it. If you can't point to something visible, it is not a concern.
+- cantTell: rules that can't be checked from a photo (like speeds, gear ratios, or compression), one short line each.
 - confidence: how sure you are, given what a single photo can show.
-Be honest and specific. If the photo isn't a robot mechanism, say so in "sees" and leave the lists empty.
+Never turn a rule into a concern just because the rule exists. If the photo isn't a robot mechanism, say so in "sees" and leave the lists empty.
 
 Expert rules to check against:
 ${rulesText}`;

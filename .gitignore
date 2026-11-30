@@ -4,3 +4,5 @@ cache/
 # Team votes, comments, and decisions saved on this computer
 team-data.json
 *.log
+# Built installer (attached to GitHub Releases instead of stored in the repo)
+dist/
