@@ -151,7 +151,11 @@ function mediaCard(img, caption, url, buttonText, sub) {
   if (sub) body.append(el('span', sub, 'msub'));
   if (buttonText) body.append(el('span', buttonText, 'mbtn'));
   card.append(body);
-  card.addEventListener('click', () => open(url));
+  // Onshape CAD opens in the built-in 3D viewer (src/viewer.js); everything else in the browser.
+  card.addEventListener('click', () => {
+    if (window.cadViewer && /cad\.onshape\.com\/documents\//.test(url)) window.cadViewer.show(url, caption);
+    else open(url);
+  });
   return card;
 }
 

@@ -463,6 +463,92 @@ ipcMain.handle('ai:advanced', (_e, text, catalog, criteria, currentCategory) => 
   return job.catch(err => ({ error: err.message }));
 });
 
+// ---------- Onshape: CAD pictures and 3D models ----------
+// Uses a READ-ONLY Onshape API key pair stored in Windows environment variables (never in files).
+// Pictures come back in under a second; full 3D exports take Onshape 3-5 minutes (~40 MB),
+// so each model is downloaded once and saved.
+
+const ONSHAPE = { access: getUserEnv('ONSHAPE_ACCESS_KEY'), secret: getUserEnv('ONSHAPE_SECRET_KEY') };
+const onshapeAuth = () => 'Basic ' + Buffer.from(`${ONSHAPE.access}:${ONSHAPE.secret}`).toString('base64');
+
+// "https://cad.onshape.com/documents/<doc>/w/<workspace>/e/<element>" → its parts (element is optional).
+function parseOnshape(url) {
+  const m = String(url).match(/cad\.onshape\.com\/documents\/([0-9a-f]{24})\/([wvm])\/([0-9a-f]{24})(?:\/e\/([0-9a-f]{24}))?/);
+  return m ? { did: m[1], wvm: m[2], wvmid: m[3], eid: m[4] || null } : null;
+}
+
+async function onshapeGet(apiPath, accept, timeoutMs) {
+  const res = await fetch(`https://cad.onshape.com/api/v10${apiPath}`, {
+    headers: { Authorization: onshapeAuth(), Accept: accept },
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  if (res.status === 401 || res.status === 403) throw new Error('Onshape refused the key (it may have expired). Make a new one at dev-portal.onshape.com.');
+  if (res.status === 404) throw new Error('That Onshape model is private or was deleted.');
+  if (!res.ok) throw new Error(`Onshape said ${res.status}`);
+  return res;
+}
+
+// Which tab of the document to show, and whether it's an assembly or a part studio.
+// Links from The Blue Alliance often leave the tab out: then the first assembly is used.
+async function onshapeElement(ref) {
+  const key = `os-elements-${ref.did}-${ref.wvmid}`;
+  let els = readCache(key, 30 * ONE_DAY);
+  if (!els) {
+    els = await (await onshapeGet(`/documents/d/${ref.did}/${ref.wvm}/${ref.wvmid}/elements`, 'application/json', 30000)).json();
+    writeCache(key, els);
+  }
+  const pick = els.find(e => e.id === ref.eid) || els.find(e => e.elementType === 'ASSEMBLY') || els.find(e => e.elementType === 'PARTSTUDIO');
+  if (!pick || !['ASSEMBLY', 'PARTSTUDIO'].includes(pick.elementType)) throw new Error('No 3D model in that Onshape document.');
+  return { eid: pick.id, type: pick.elementType, name: pick.name };
+}
+
+const gltfFile = (ref, eid) => path.join(CACHE_DIR, `os-gltf-${ref.did}-${eid}.gltf`);
+
+ipcMain.handle('onshape:info', async (_e, url) => {
+  if (!ONSHAPE.access || !ONSHAPE.secret) return { error: 'no-key' };
+  const ref = parseOnshape(url);
+  if (!ref) return { error: 'Not an Onshape document link.' };
+  try {
+    const el = await onshapeElement(ref);
+    const thumbKey = `os-thumb-${ref.did}-${el.eid}`;
+    let thumb = readCache(thumbKey, 30 * ONE_DAY);
+    if (!thumb) {
+      const res = await onshapeGet(`/thumbnails/d/${ref.did}/${ref.wvm}/${ref.wvmid}/e/${el.eid}/s/600x340`, 'image/png', 30000);
+      thumb = { img: 'data:image/png;base64,' + Buffer.from(await res.arrayBuffer()).toString('base64') };
+      writeCache(thumbKey, thumb);
+    }
+    return { ...el, img: thumb.img, has3d: fs.existsSync(gltfFile(ref, el.eid)) };
+  } catch (err) {
+    return { error: err.name === 'TimeoutError' ? 'Onshape took too long to answer.' : err.message };
+  }
+});
+
+// Full 3D downloads run one at a time (each is big and slow).
+let modelQueue = Promise.resolve();
+ipcMain.handle('onshape:model', (_e, url) => {
+  const job = modelQueue.then(async () => {
+    if (!ONSHAPE.access || !ONSHAPE.secret) return { error: 'no-key' };
+    const ref = parseOnshape(url);
+    if (!ref) return { error: 'Not an Onshape document link.' };
+    try {
+      const el = await onshapeElement(ref);
+      const file = gltfFile(ref, el.eid);
+      if (!fs.existsSync(file)) {
+        const kind = el.type === 'ASSEMBLY' ? 'assemblies' : 'partstudios';
+        const res = await onshapeGet(`/${kind}/d/${ref.did}/${ref.wvm}/${ref.wvmid}/e/${el.eid}/gltf`, 'model/gltf+json', 10 * 60 * 1000);
+        const text = await res.text();
+        fs.mkdirSync(CACHE_DIR, { recursive: true });
+        fs.writeFileSync(file, text);
+      }
+      return { gltf: fs.readFileSync(file, 'utf8') };
+    } catch (err) {
+      return { error: err.name === 'TimeoutError' ? 'Onshape took over 10 minutes. Try again later.' : err.message };
+    }
+  });
+  modelQueue = job.catch(() => {});
+  return job;
+});
+
 // ---------- AI tools: failures, kickoff, mentor, critique ----------
 
 const aiTools = require('./ai-tools');
@@ -597,6 +683,13 @@ function createWindow() {
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.loadFile(path.join(__dirname, 'src', 'index.html'));
 
+  // Preview the 3D viewer on launch (set DEMO_SHOW3D=1), for checking how models look.
+  if (process.env.DEMO_SHOW3D) {
+    win.webContents.once('did-finish-load', () => setTimeout(() => win.webContents.executeJavaScript(
+      "cadViewer.show('https://cad.onshape.com/documents/05760c4d8b40fba37db8fa48/w/f31b499c519e8471cced93dc/e/b53dde24ab8b46d679af9944', '1678 slapdown intake')"
+    ).catch(() => {}), 1500));
+  }
+
   // Self-test (set DEMO_SELFTEST=1): visit every screen and tab, report errors, then quit.
   // AI tabs are only opened if DEMO_SELFTEST_AI=1, since each takes minutes.
   if (process.env.DEMO_SELFTEST) {
@@ -624,6 +717,14 @@ function createWindow() {
           showView('mentor'); await wait(200); log.push('mentor ok');
           showView('teams'); await wait(200);
           const html = binderHtml(); log.push('binder html:' + html.length);
+          // 3D viewer: open 1678's slapdown intake and wait for the model to appear (needs it saved already).
+          if (window.cadViewer) {
+            cadViewer.show('https://cad.onshape.com/documents/05760c4d8b40fba37db8fa48/w/f31b499c519e8471cced93dc/e/b53dde24ab8b46d679af9944', 'self-test');
+            let meshes = 0;
+            for (let i = 0; i < 90 && !meshes; i++) { await wait(1000); meshes = Number(document.querySelector('.cadStage')?.dataset.meshes || 0); }
+            log.push('3d meshes:' + meshes + ' status:' + (document.querySelector('.cadModal .hint')?.textContent || '').slice(0, 60));
+            cadViewer.close();
+          } else log.push('3d viewer missing');
           console.error('SELFTEST OK ' + log.join(' | '));
         } catch (e) { console.error('SELFTEST FAIL ' + e.stack + ' | ' + log.join(' | ')); }
       })()`;

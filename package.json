@@ -10,7 +10,8 @@
     "test": "node --test tests/math.test.js",
     "eval:ai": "node tests/ai-search-eval.js",
     "eval:tools": "node tests/ai-tools-eval.js",
-    "dist": "electron-builder --win portable"
+    "dist": "electron-builder --win portable",
+    "vendor": "node tools/vendor-three.js"
   },
   "build": {
     "appId": "demo.mechanismfinder",
@@ -37,7 +38,8 @@
   },
   "devDependencies": {
     "electron": "^33.2.0",
-    "electron-builder": "^25.1.8"
+    "electron-builder": "^25.1.8",
+    "three": "^0.170.0"
   },
   "dependencies": {
     "zod": "^4.6.7"

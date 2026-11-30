@@ -36,12 +36,16 @@ running with the `qwen3.5:4b` model. Everything else works without them.
 - FRCDesign expert guides (exact pages) and CAD examples, credited
 - Real season results (The Blue Alliance) for the teams in FRCDesign's examples
 - Works offline from saved copies; "Download everything for offline" button
+- Built-in 3D CAD viewer (three.js): Onshape picture instantly, spinnable 3D model on request (first load 3–5 min, then saved). Needs a read-only Onshape API key in ONSHAPE_ACCESS_KEY / ONSHAPE_SECRET_KEY; without one, CAD opens in the browser instead
+- Robot builder, 6-week build plan, calculators, parts and cost, team profile, decision log, PDF binder, kickoff mode, ask-a-mentor, failure database, prototype photo check
 
 ## Files
 - `main.js`: downloads, caching, Ollama summaries, window
 - `ai-search.js`: AI search + keyword backup
 - `src/renderer.js`: everything on screen
-- `src/scoring.js`, `src/compat.js`: the math (tested)
+- `src/scoring.js`, `src/compat.js`, `src/calcs.js`, `src/builder.js`, `src/plan.js`: the math (tested)
+- `src/viewer.js` + `src/vendor/`: 3D viewer (three.js, MIT license; re-copy with `npm run vendor`)
+- `npm run dist`: build the portable Windows .exe into dist/
 - `data/mechanisms.json`: the data
 - `tests/`: `math.test.js` (fast) and `ai-search-eval.js` (slow, AI)
 

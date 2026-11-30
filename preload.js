@@ -15,6 +15,8 @@ contextBridge.exposeInMainWorld('api', {
   teamLoad: () => ipcRenderer.invoke('team:load'),
   teamSave: (data) => ipcRenderer.invoke('team:save', data),
   exportBinder: (html) => ipcRenderer.invoke('export:binder', html),
+  onshapeInfo: (url) => ipcRenderer.invoke('onshape:info', url),
+  onshapeModel: (url) => ipcRenderer.invoke('onshape:model', url),
   frcdesignExamples: (path) => ipcRenderer.invoke('fd:examples', path),
   frcdesignGuide: (page) => ipcRenderer.invoke('fd:guide', page),
   cdMedia: (q, category) => ipcRenderer.invoke('cd:media', q, category),

@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <!-- Images may load from these sites only. Scripts still only from this app. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self' data: https://www.frcdesign.org https://i.imgur.com https://img.youtube.com https://cad.onshape.com https://www.chiefdelphi.com https://*.discourse-cdn.com">
+  <!-- connect-src data:/blob: lets the 3D viewer read the model data Onshape embeds in its files. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; connect-src 'self' data: blob:; img-src 'self' data: blob: https://www.frcdesign.org https://i.imgur.com https://img.youtube.com https://cad.onshape.com https://www.chiefdelphi.com https://*.discourse-cdn.com">
   <title>Mechanism Finder — THROWAWAY DEMO</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -90,5 +91,6 @@
   <script src="plan.js"></script>
   <script src="views-extra.js"></script>
   <script src="renderer.js"></script>
+  <script type="module" src="viewer.js"></script>
 </body>
 </html>
