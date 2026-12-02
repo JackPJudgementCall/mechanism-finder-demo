@@ -545,6 +545,32 @@ ipcMain.handle('onshape:info', async (_e, url) => {
   }
 });
 
+// Weight from the materials set in the CAD (Onshape calculates it; ~30 s the first time, then saved).
+// Parts without a material count as zero, so the app reports how many are missing.
+ipcMain.handle('onshape:mass', async (_e, url) => {
+  if (!ONSHAPE.access || !ONSHAPE.secret) return { error: 'no-key' };
+  const ref = parseOnshape(url);
+  if (!ref) return { error: 'Not an Onshape document link.' };
+  try {
+    const el = await onshapeElement(ref);
+    const key = `os-mass-${ref.did}-${el.eid}`;
+    let mp = readCache(key, 30 * ONE_DAY);
+    if (!mp) {
+      const kind = el.type === 'ASSEMBLY' ? 'assemblies' : 'partstudios';
+      mp = await (await onshapeGet(`/${kind}/d/${ref.did}/${ref.wvm}/${ref.wvmid}/e/${el.eid}/massproperties`, 'application/json', 180000)).json();
+      writeCache(key, mp);
+    }
+    const body = mp.bodies?.['-all-'] || mp; // part studios nest the total under "-all-"
+    const kg = Array.isArray(body.mass) ? body.mass[0] : null;
+    return {
+      kg: kg && kg > 0 ? kg : null,
+      missing: body.massMissingCount ?? mp.massMissingCount ?? 0,
+    };
+  } catch (err) {
+    return { error: err.name === 'TimeoutError' ? 'Onshape took too long to calculate the weight.' : err.message };
+  }
+});
+
 // Full 3D downloads run one at a time (each is big and slow).
 let modelQueue = Promise.resolve();
 ipcMain.handle('onshape:model', (_e, url) => {
@@ -710,6 +736,7 @@ function createWindow() {
   const NO_TOUR = 'clearTour()';
   const VIEW_JS = {
     resettour: "localStorage.removeItem('tourSeen')",
+    measure: `${NO_TOUR}; cadViewer.show('https://cad.onshape.com/documents/05760c4d8b40fba37db8fa48/w/f31b499c519e8471cced93dc/e/b53dde24ab8b46d679af9944', '1678 slapdown intake'); (async () => { for (let i = 0; i < 60 && !cadViewer.current?.testMeasure; i++) await new Promise(r => setTimeout(r, 500)); cadViewer.current.testMeasure(); cadViewer.current.testInspect(); })()`,
     // Undo everything testing remembered (theme, category, sliders, tour) and start like a first launch.
     freshstart: "if (!sessionStorage.getItem('fresh')) { sessionStorage.setItem('fresh', '1'); ['prefs', 'tourSeen', 'theme'].forEach(k => localStorage.removeItem(k)); location.reload(); }",
     tour: 'startTour(3)',
@@ -775,7 +802,15 @@ function createWindow() {
             cadViewer.show('https://cad.onshape.com/documents/05760c4d8b40fba37db8fa48/w/f31b499c519e8471cced93dc/e/b53dde24ab8b46d679af9944', 'self-test');
             let meshes = 0;
             for (let i = 0; i < 90 && !meshes; i++) { await wait(1000); meshes = Number(document.querySelector('.cadStage')?.dataset.meshes || 0); }
-            log.push('3d meshes:' + meshes + ' status:' + (document.querySelector('.cadModal .hint')?.textContent || '').slice(0, 60));
+            log.push('3d meshes:' + meshes);
+            if (meshes) {
+              const t = cadViewer.current.testMeasure();
+              log.push('measure ok:' + (Math.abs(t.measured - t.width) < 1e-6) + ' width:' + (t.width * 39.3701).toFixed(1) + 'in');
+              log.push('size: ' + (document.querySelector('.cadSide .cadValue')?.textContent || 'none'));
+              let wt = '';
+              for (let i = 0; i < 60 && !/lb|No materials|error|took/i.test(wt); i++) { await wait(1000); wt = document.querySelectorAll('.cadSide .cadFact')[1]?.textContent || ''; }
+              log.push('weight: ' + wt.replace("Weight (from the CAD's materials)", '').slice(0, 60));
+            }
             cadViewer.close();
           } else log.push('3d viewer missing');
           console.error('SELFTEST OK ' + log.join(' | '));
