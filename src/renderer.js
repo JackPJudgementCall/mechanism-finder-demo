@@ -58,7 +58,7 @@ async function loadCdHeroes(cat) {
     if (img && !state.heroImg[m.id]) {
       state.heroImg[m.id] = img;
       state.heroSrc[m.id] = 'cd';
-      if (!state.selected && state.cat === cat && !$('main').querySelector('.cmpTable')) renderList();
+      updateCardImage(m.id);
     }
   }
 }
@@ -168,11 +168,14 @@ function mediaCard(img, caption, url, buttonText, sub) {
 
 // ---------- List view ----------
 
-function renderList() {
+// keepScroll: true when only the order changed (sliders, pictures arriving), so the page doesn't jump to the top.
+function renderList(keepScroll = false) {
   state.selected = null;
   const main = $('main');
+  const scroll = main.scrollTop;
   main.replaceChildren();
   main.scrollTop = 0;
+  if (keepScroll === true) requestAnimationFrame(() => { main.scrollTop = scroll; });
 
   main.append(categoryTabs());
   const list = ranked();
@@ -187,18 +190,9 @@ function renderList() {
   const grid = el('div', null, 'cardGrid');
   list.forEach(({ m, s }, i) => {
     const card = el('button', null, 'icard');
-    const media = el('div', null, 'imedia');
-    if (state.heroImg[m.id]) {
-      const pic = document.createElement('img');
-      pic.src = state.heroImg[m.id];
-      pic.alt = m.name;
-      pic.addEventListener('error', () => { pic.remove(); media.append(art(m)); });
-      media.append(pic);
-    } else {
-      media.append(art(m));
-    }
-    media.append(el('span', `#${i + 1}`, 'rank'));
-    if (state.heroImg[m.id]) media.append(el('span', state.heroSrc[m.id] === 'cd' ? 'photo: Chief Delphi' : 'render: FRCDesign.org', 'credit'));
+    card.dataset.id = m.id;
+    card.dataset.rank = String(i + 1);
+    const media = cardMedia(m, i + 1);
 
     const body = el('div', null, 'ibody');
     body.append(el('span', m.type, 'pill'), el('h3', m.name));
@@ -211,24 +205,48 @@ function renderList() {
       fit.append(el('span', `Works with ${pairNames()}: ${f.fit}/5`, 'fitNum'), el('span', f.reason, 'hint'));
       body.append(fit);
     }
-    body.append(whyLine(m));
-
-    // Compare checkbox (a span, because a button can't contain another button).
-    const cmp = el('span', state.compare.has(m.id) ? '✓ Comparing' : '+ Compare', 'cmpToggle' + (state.compare.has(m.id) ? ' on' : ''));
-    cmp.title = 'Add to a side-by-side comparison (up to 4)';
-    cmp.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (state.compare.has(m.id)) state.compare.delete(m.id);
-      else if (state.compare.size < 4) state.compare.add(m.id);
-      renderList();
-    });
-    media.append(cmp);
+    body.append(whyLine(m), proofBadge(m));
     card.append(media, body);
     card.addEventListener('click', () => renderDetail(m));
     grid.append(card);
   });
   main.append(grid);
   if (state.compare.size) main.append(compareBar());
+}
+
+// The picture area at the top of a card: image (or drawing), rank, credit, and the Compare toggle.
+function cardMedia(m, rank) {
+  const media = el('div', null, 'imedia');
+  if (state.heroImg[m.id]) {
+    const pic = document.createElement('img');
+    pic.src = state.heroImg[m.id];
+    pic.alt = m.name;
+    pic.addEventListener('error', () => { pic.remove(); media.prepend(art(m)); });
+    media.append(pic, el('span', state.heroSrc[m.id] === 'cd' ? 'photo: Chief Delphi' : 'render: FRCDesign.org', 'credit'));
+  } else {
+    media.append(art(m));
+  }
+  media.append(el('span', `#${rank}`, 'rank'));
+  // Compare toggle (a span, because a button can't contain another button).
+  const on = state.compare.has(m.id);
+  const cmp = el('span', on ? '✓ Comparing' : '+ Compare', 'cmpToggle' + (on ? ' on' : ''));
+  cmp.title = 'Add to a side-by-side comparison (up to 4)';
+  cmp.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (state.compare.has(m.id)) state.compare.delete(m.id);
+    else if (state.compare.size < 4) state.compare.add(m.id);
+    renderList(true);
+  });
+  media.append(cmp);
+  return media;
+}
+
+// A picture arrived: swap it into that one card instead of redrawing the whole list.
+function updateCardImage(id) {
+  const card = document.querySelector(`.icard[data-id="${id}"]`);
+  const m = mechanisms.find(x => x.id === id);
+  if (!card || !m || state.selected) return;
+  card.querySelector('.imedia').replaceWith(cardMedia(m, Number(card.dataset.rank)));
 }
 
 // ---------- Why it ranked here ----------
@@ -275,7 +293,7 @@ async function buildResults(box, fdP) {
 
   const table = el('table', null, 'evTable');
   const hr = el('tr');
-  ['Robot', 'Season', 'Qual record', 'Win rate', 'Best rank', 'Events won'].forEach(h => hr.append(el('th', h)));
+  ['Robot', 'Season', 'Points added / match', 'World rank', 'Qual record', 'Win rate', 'Events won'].forEach(h => hr.append(el('th', h)));
   table.append(hr);
   box.append(table);
 
@@ -285,25 +303,31 @@ async function buildResults(box, fdP) {
     const b = el('button', x.name, 'textBtn');
     b.addEventListener('click', () => open(`https://www.thebluealliance.com/team/${ty.team}/${ty.year}`));
     name.append(b);
-    tr.append(name, el('td', String(ty.year)), el('td', '…'), el('td', ''), el('td', ''), el('td', ''));
+    tr.append(name, el('td', String(ty.year)), el('td', '…'), el('td', ''), el('td', ''), el('td', ''), el('td', ''));
     table.append(tr);
 
+    // Statbotics: points added per match (EPA) and world rank.
+    const sb = await window.api.statbotics(ty.team, ty.year);
+    if (!sb.error && sb.epa != null) {
+      tr.children[2].textContent = sb.epa.toFixed(1);
+      tr.children[3].textContent = sb.rank ? `#${sb.rank} of ${sb.teams} (${topPct(sb.percentile)})` : '—';
+    } else { tr.children[2].textContent = '—'; tr.children[3].textContent = '—'; }
+
+    // The Blue Alliance: match record and event wins.
     const r = await window.api.teamSeason(ty.team, ty.year);
-    if (r.error) { tr.children[2].textContent = 'couldn\'t load'; continue; }
-    let w = 0, l = 0, t = 0, won = 0, best = Infinity, bestOf = 0;
+    if (r.error) { tr.children[4].textContent = 'couldn\'t load'; continue; }
+    let w = 0, l = 0, t = 0, won = 0;
     for (const ev of r.events) {
       const rk = ev.status?.qual?.ranking;
       if (rk?.record) { w += rk.record.wins; l += rk.record.losses; t += rk.record.ties; }
-      if (rk?.rank && rk.rank < best) { best = rk.rank; bestOf = ev.status.qual.num_teams; }
       if (ev.status?.playoff?.status === 'won') won++;
     }
     const games = w + l + t;
-    tr.children[2].textContent = games ? `${w}-${l}-${t}` : '—';
-    tr.children[3].textContent = games ? `${Math.round((w / games) * 100)}%` : '—';
-    tr.children[4].textContent = best < Infinity ? `${best} / ${bestOf}` : '—';
-    tr.children[5].textContent = String(won);
+    tr.children[4].textContent = games ? `${w}-${l}-${t}` : '—';
+    tr.children[5].textContent = games ? `${Math.round((w / games) * 100)}%` : '—';
+    tr.children[6].textContent = String(won);
   }
-  box.append(el('p', 'These are top teams, and they win with any design, so a strong record shows the design can work at a high level. It doesn\'t prove it\'s the best choice for your team.', 'hint small'));
+  box.append(el('p', 'Real data: points added per match and world rank from Statbotics; records from The Blue Alliance. These are top teams, and they win with many designs, so strong numbers show the design can work at a high level, not that it\'s the best choice for your team.', 'hint small'));
 }
 
 // ---------- Side-by-side comparison ----------
@@ -495,7 +519,7 @@ function renderDetail(m) {
     c.addEventListener('click', () => { $('search').value = t; renderList(); });
     tags.append(c);
   });
-  left.append(tags);
+  left.append(tags, proofBadge(m));
   const s = score(m);
   const ring = el('div', null, 'scoreCard');
   const num = el('span', s.toFixed(1), 'bigNum');
@@ -614,7 +638,7 @@ function buildOverview(pane, m, fdP) {
 
   // Real results: how the robots in FRCDesign's examples actually did that season.
   if (m.fdExamples) {
-    const res = section('How the teams that built one did', 'real match results from The Blue Alliance');
+    const res = section('How the teams that built one did', 'real results: Statbotics and The Blue Alliance');
     pane.append(res);
     buildResults(res, fdP);
   }
@@ -649,6 +673,19 @@ async function buildCad(pane, m, fdP, mediaP, tabBtn) {
   const models = (m.cad || []).map(c => ({ img: null, name: c.name, url: c.url, label: 'Open CAD' }));
   const fd = await fdP;
   (fd?.examples || []).forEach(x => models.push({ img: x.img, name: x.name, sub: x.desc, url: x.cad, label: 'Expert example by FRCDesign.org · Open CAD' }));
+  // The full robots those examples came from, if their teams posted CAD on The Blue Alliance.
+  const seen = new Set(models.map(x => x.url));
+  for (const ty of (fd?.examples || []).map(x => teamAndYear(x.name)).filter(Boolean)) {
+    const key = `${ty.team}-${ty.year}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const season = await window.api.teamSeason(ty.team, ty.year);
+    for (const c of season.cad || []) {
+      if (seen.has(c.url)) continue;
+      seen.add(c.url);
+      models.push({ img: c.img, name: `Full robot: team ${ty.team}, ${ty.year}`, sub: c.name, url: c.url, label: 'Robot CAD posted on The Blue Alliance · Open CAD' });
+    }
+  }
   const media = await mediaP;
   (media.links || []).filter(l => l.kind !== 'Video')
     .forEach(l => models.push({ img: null, name: `${l.kind} posted in “${l.thread}”`, url: l.url, label: 'Posted on Chief Delphi · Open CAD' }));
@@ -931,8 +968,19 @@ function segmented(box, options, onPick) {
 }
 
 // Slider moved: on the list, re-rank; on a detail page, just update its score (don't reload the page).
+let rerenderQueued = false;
 function rerender() {
-  if (!state.selected) { renderList(); return; }
+  savePrefs();
+  if (!state.selected) {
+    // Redraw at most once per screen frame while a slider is dragged, and keep the scroll position.
+    if (rerenderQueued) return;
+    rerenderQueued = true;
+    requestAnimationFrame(() => {
+      rerenderQueued = false;
+      if (!state.selected && !$('main').querySelector('.cmpTable') && !$('viewIntakes').classList.contains('hidden')) renderList(true);
+    });
+    return;
+  }
   const s = score(state.selected);
   state.detailScore.num.textContent = s.toFixed(1);
   state.detailScore.fill.style.width = `${(s / 5) * 100}%`;
@@ -981,6 +1029,7 @@ function pickCategory(id, keepAi = false) {
   showView('mechanisms');
   renderList();
   loadCdHeroes(id);
+  savePrefs();
 }
 
 // Open a mechanism's page from anywhere (team page, kickoff, builder).
@@ -1002,7 +1051,10 @@ function categoryTabs() {
 
 async function init() {
   initTheme();
+  const prefs = loadPrefs(); // last category and slider settings (polish.js)
   mechanisms = await window.api.loadMechanisms();
+  $('helpBtn').addEventListener('click', showHelp);
+  setupShortcuts();
 
   for (const [k, label] of CRITERIA) {
     const row = el('label', null, 'wrow');
@@ -1045,13 +1097,14 @@ async function init() {
 
   await loadTeam();
   state.pickCategory = pickCategory;
-  pickCategory('intake');
+  pickCategory(CATEGORIES.some(c => c.id === prefs?.cat) ? prefs.cat : 'intake');
+  maybeStartTour();
 
   // Card pictures: an FRCDesign example image for mechanisms that have an examples page.
   for (const m of mechanisms.filter(x => x.fdExamples)) {
     window.api.frcdesignExamples(m.fdExamples).then(r => {
       const img = r.examples?.[m.heroIndex || 0]?.img;
-      if (img) { state.heroImg[m.id] = img; if (!state.selected && state.cat === m.category) renderList(); }
+      if (img) { state.heroImg[m.id] = img; updateCardImage(m.id); }
     });
   }
 }

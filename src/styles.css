@@ -354,6 +354,32 @@ select { margin-bottom: 12px; }
 .evTable tr:last-child td { border-bottom: none; }
 .evTable tr:hover td { background: var(--surface-2); }
 
+/* ---------- Real-robot evidence badge ---------- */
+.proof { font-size: 12px; font-weight: 600; color: var(--blue); margin-top: 4px; }
+.proof.pending { color: var(--text-3); font-weight: 400; }
+.heroText .proof { font-size: 13px; }
+
+/* ---------- Help window and tour ---------- */
+.helpOverlay { position: fixed; inset: 0; z-index: 60; background: var(--overlay); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 30px; animation: rise .2s ease; }
+.helpBox { width: min(460px, 100%); background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 24px 26px; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; gap: 12px; }
+.helpHead { display: flex; align-items: center; justify-content: space-between; }
+.helpHead h2 { font-size: 22px; font-weight: 800; }
+.helpSub { font-family: var(--display); font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--text-3); }
+.keys { display: grid; grid-template-columns: 70px 1fr; gap: 10px 14px; align-items: center; }
+kbd { font-family: var(--body); font-size: 12px; font-weight: 700; text-align: center; padding: 4px 8px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border-strong); box-shadow: 0 2px 0 var(--border-strong); white-space: nowrap; }
+.helpBox .primary { align-self: flex-start; }
+.tourShade { position: fixed; inset: 0; z-index: 70; }
+.tourShade.dim { background: var(--overlay); }
+.tourSpot { position: fixed; z-index: 71; border-radius: 14px; box-shadow: 0 0 0 9999px var(--overlay), 0 0 0 3px var(--accent); pointer-events: none; transition: all .25s ease; }
+.tourCard { position: fixed; z-index: 72; width: 340px; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px 20px; box-shadow: var(--shadow-lg); animation: rise .2s ease; }
+.tourCard.center { left: 50%; top: 50%; transform: translate(-50%, -50%); width: 420px; animation: none; }
+.tourCard h3 { font-size: 18px; font-weight: 800; margin: 4px 0 6px; }
+.tourCard p { margin: 0 0 14px; color: var(--text-2); }
+.tourStep { font-size: 11.5px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .8px; }
+.tourBtns { display: flex; align-items: center; gap: 14px; }
+.tourBtns .primary { margin-left: auto; }
+.tourBtns .textBtn:disabled { opacity: .35; cursor: default; text-decoration: none; }
+
 /* ---------- How it works (learning guide) ---------- */
 .lesson { display: grid; grid-template-columns: 56px 1fr; gap: 6px 18px; padding: 26px 28px; margin-bottom: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow); }
 .lessonNum { grid-row: span 3; width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 20px; color: var(--accent-ink); background: linear-gradient(135deg, var(--accent-2), var(--accent)); box-shadow: 0 6px 16px rgba(242, 122, 26, .3); }

@@ -116,6 +116,28 @@ ipcMain.handle('tba:team', async (_e, team, year) => {
   }
 });
 
+// ---------- Statbotics ----------
+// EPA ("expected points added"): about how many points a robot adds to its alliance per match,
+// plus its world rank that season. No key needed.
+ipcMain.handle('sb:teamYear', async (_e, team, year) => {
+  team = parseInt(team, 10);
+  year = parseInt(year, 10);
+  if (!team || !year) return { error: 'Bad team or year.' };
+  try {
+    const r = await cachedJson(`sb-${team}-${year}`, `https://api.statbotics.io/v3/team_year/${team}/${year}`);
+    const d = r.data, rank = d.epa?.ranks?.total;
+    return {
+      epa: d.epa?.total_points ?? null,
+      rank: rank?.rank ?? null,
+      teams: rank?.team_count ?? null,
+      percentile: rank?.percentile ?? null, // 0.99 = better than 99% of teams
+      cached: r.cached,
+    };
+  } catch (err) {
+    return { error: `Couldn't reach Statbotics (${err.message}).` };
+  }
+});
+
 // ---------- FRCDesign.org ----------
 
 // Each FRCDesign mechanism page has "cards": a CAD render that links to a public Onshape document.
@@ -684,8 +706,16 @@ function createWindow() {
   win.loadFile(path.join(__dirname, 'src', 'index.html'));
 
   // Open a specific page on launch, for checking the look: DEMO_VIEW=detail | learn | builder | dark
+  // Testing helper: hide the first-time tour WITHOUT marking it seen, so Jack still gets it.
+  const NO_TOUR = 'clearTour()';
   const VIEW_JS = {
-    detail: "goMechanism(mechanisms.find(m => m.id === 'otb-full-width'))",
+    resettour: "localStorage.removeItem('tourSeen')",
+    // Undo everything testing remembered (theme, category, sliders, tour) and start like a first launch.
+    freshstart: "if (!sessionStorage.getItem('fresh')) { sessionStorage.setItem('fresh', '1'); ['prefs', 'tourSeen', 'theme'].forEach(k => localStorage.removeItem(k)); location.reload(); }",
+    tour: 'startTour(3)',
+    help: `${NO_TOUR}; showHelp()`,
+    detail: `${NO_TOUR}; goMechanism(mechanisms.find(m => m.id === 'otb-full-width'))`,
+    results: `${NO_TOUR}; goMechanism(mechanisms.find(m => m.id === 'swerve')); setTimeout(() => document.querySelector('.content').scrollTo(0, 1500), 6000)`,
     learn: "showView('learn')",
     builder: "team.robot = { drivebase: 'swerve', intake: 'otb-full-width', shooter: 'hooded-flywheel', climber: 'winch-climber' }; showView('builder')",
     dark: "applyTheme('dark')",
@@ -707,11 +737,13 @@ function createWindow() {
   if (process.env.DEMO_SELFTEST) {
     win.webContents.once('did-finish-load', async () => {
       const ai = process.env.DEMO_SELFTEST_AI ? 'true' : 'false';
-      const script = `(async () => {
+          const script = `(async () => {
         const wait = (ms) => new Promise(r => setTimeout(r, ms));
         const log = [];
         try {
           await wait(1500);
+          log.push(document.querySelector('.tourCard') ? 'tour shown' : 'tour not shown');
+          ${NO_TOUR}
           for (const c of CATEGORIES) { pickCategory(c.id); await wait(300); log.push(c.id + ':' + document.querySelectorAll('.icard').length + ' cards'); }
           const m = mechanisms.find(x => x.id === 'otb-full-width');
           goMechanism(m); await wait(800);
@@ -728,6 +760,13 @@ function createWindow() {
           showView('kickoff'); await wait(200); log.push('kickoff ok');
           showView('mentor'); await wait(200); log.push('mentor ok');
           showView('learn'); await wait(200); log.push('lessons:' + document.querySelectorAll('.lesson').length);
+          // Polish + evidence: shortcut keys, help window, real-robot badge.
+          document.dispatchEvent(new KeyboardEvent('keydown', { key: '2' })); await wait(300); log.push('key 2 -> ' + state.cat);
+          showHelp(); await wait(100); log.push('help rows:' + document.querySelectorAll('.keys kbd').length); closeHelp();
+          pickCategory('intake'); await wait(200);
+          let badge = '';
+          for (let i = 0; i < 40 && !/Used on/.test(badge); i++) { await wait(500); badge = document.querySelector('.icard[data-id="otb-full-width"] .proof')?.textContent || ''; }
+          log.push('badge: ' + badge);
           applyTheme('dark'); await wait(100); log.push('theme:' + document.documentElement.dataset.theme); applyTheme('light');
           showView('teams'); await wait(200);
           const html = binderHtml(); log.push('binder html:' + html.length);
