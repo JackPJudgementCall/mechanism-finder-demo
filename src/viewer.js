@@ -318,22 +318,52 @@ function mount(me, scene3d) {
   const glow = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, emissive: 0x1d4ed8, emissiveIntensity: 0.55, roughness: 0.4 });
   function variant(mat) {
     if (!derived.has(mat)) {
-      const xray = mat.clone(); xray.transparent = true; xray.opacity = 0.14; xray.depthWrite = false;
       const wire = mat.clone(); wire.wireframe = true;
-      derived.set(mat, { xray, wire });
+      derived.set(mat, { wire });
     }
     return derived.get(mat);
+  }
+  // X-ray: every non-selected part becomes the same soft "ghost" (one calm color instead of a blur of
+  // faded colors), with thin outlines so shapes stay readable. Selected parts stay solid.
+  const ghost = new THREE.MeshStandardMaterial({ color: 0x8a97ad, transparent: true, opacity: 0.1, depthWrite: false, roughness: 1, metalness: 0 });
+  const edgeMat = new THREE.LineBasicMaterial({ color: 0x33415c, transparent: true, opacity: 0.35, depthWrite: false });
+  let edgesReady = null; // a promise while the outlines are being made
+  const edgeLines = [];
+  function ensureEdges() {
+    if (!edgesReady) {
+      edgesReady = (async () => {
+        for (let i = 0; i < meshes.length; i++) {
+          const m = meshes[i];
+          const line = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 35), edgeMat); // only sharp edges
+          line.visible = mode === 'xray';
+          m.add(line); // child of the part: follows hide/show and "pull apart"
+          edgeLines.push(line);
+          if (i % 40 === 39) {
+            if (mode === 'xray') say(`Adding outlines… ${Math.round(((i + 1) / meshes.length) * 100)}% (X-ray already works; outlines fill in as they're ready)`);
+            await new Promise(r => setTimeout(r, 0)); // let the app stay responsive between batches
+          }
+        }
+        if (mode === 'xray') { applyLook(); say('X-ray outlines ready.'); }
+      })();
+    }
+    return edgesReady;
+  }
+  function setXrayStrength(seeThrough) { // 0 = barely see-through, 1 = almost invisible
+    ghost.opacity = 0.3 - 0.27 * seeThrough;
+    edgeMat.opacity = 0.55 - 0.35 * seeThrough;
   }
   const selectedMeshes = new Set();
   const origSide = new Map(); // each material's own side setting, restored when the cut is removed
   function applyLook() {
-    const used = new Set([glow]);
+    const used = new Set([glow, ghost, edgeMat]);
     for (const m of meshes) {
       const base = original.get(m);
-      let mat = selectedMeshes.has(m) ? glow : mode === 'shaded' ? base : mode === 'xray' ? variant(base).xray : variant(base).wire;
+      let mat = selectedMeshes.has(m) ? glow : mode === 'shaded' ? base : mode === 'xray' ? ghost : variant(base).wire;
       m.material = mat;
+      m.renderOrder = selectedMeshes.has(m) ? 2 : 0; // selected parts draw after the ghosts, so they stay crisp
       used.add(mat);
     }
+    for (const l of edgeLines) l.visible = mode === 'xray' && !selectedMeshes.has(l.parent);
     for (const mat of used) {
       if (!origSide.has(mat)) origSide.set(mat, mat.side);
       mat.clippingPlanes = sectionOn ? [clip] : null;
@@ -559,7 +589,24 @@ function mount(me, scene3d) {
     xray: button('◻ X-ray', 'See-through view: shows hidden parts inside (X)', () => setMode('xray')),
     wire: button('▦ Wireframe', 'Wireframe view: just the edges of each shape (W)', () => setMode('wire')),
   };
-  function setMode(m) { mode = m; applyLook(); toolbarState(); say({ shaded: 'Solid view.', xray: 'X-ray view: selected parts stay solid so you can find them inside.', wire: 'Wireframe view.' }[m]); }
+  const xraySlider = Object.assign(document.createElement('input'), { type: 'range', min: 0, max: 100, value: 60 });
+  xraySlider.setAttribute('aria-label', 'How see-through X-ray is');
+  xraySlider.title = 'How see-through (X-ray)';
+  xraySlider.addEventListener('input', () => setXrayStrength(xraySlider.value / 100));
+  const xrayExtras = make('span', null, 'tbExtras');
+  xrayExtras.append(make('span', 'see-through', 'hint small'), xraySlider);
+  xrayExtras.hidden = true;
+  setXrayStrength(0.6);
+  async function setMode(m) {
+    mode = m;
+    xrayExtras.hidden = m !== 'xray';
+    applyLook();
+    toolbarState();
+    if (m === 'xray') {
+      ensureEdges(); // usually already running in the background; X-ray works right away either way
+      say(me.selected ? 'X-ray view: the selected part stays solid so you can find it inside. Drag "see-through" to adjust.' : 'X-ray view: click any part to make it stand out solid. Drag "see-through" to adjust.');
+    } else say({ shaded: 'Solid view.', wire: 'Wireframe view.' }[m]);
+  }
 
   const cutBtn = button('✂ Cut in half', 'Cut the model open to see inside (C)', () => setSection(!sectionOn));
   const cutAxis = document.createElement('select');
@@ -586,7 +633,7 @@ function mount(me, scene3d) {
 
   bar.append(
     group('View', viewSel, fitBtn, uprightBtn),
-    group('Look', modeBtns.shaded, modeBtns.xray, modeBtns.wire),
+    group('Look', modeBtns.shaded, modeBtns.xray, modeBtns.wire, xrayExtras),
     group('Inside', cutBtn, cutExtras),
     group('Pull apart', explodeSlider),
     group('Tools', selectBtn, measureBtn, showAllBtn));
@@ -815,6 +862,8 @@ function mount(me, scene3d) {
   me.frame = requestAnimationFrame(loop);
   say(`${HELP}.`);
   renderer.domElement.focus();
+  // Make the X-ray outlines in the background now, so they're ready before anyone asks.
+  setTimeout(() => { if (V === me) ensureEdges(); }, 1500);
 
   // Hooks for the self-test.
   stage.dataset.meshes = String(meshes.length);
@@ -827,6 +876,7 @@ function mount(me, scene3d) {
       return { measured: me.measures.at(-1).meters, width: modelSize.x };
     },
     visibleParts: () => parts.filter(isShown).length,
+    edges: () => ensureEdges(),
     tree: () => listBox.querySelectorAll('.treeRow').length,
     showLeft,
   };

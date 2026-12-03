@@ -909,7 +909,7 @@ function createWindow() {
               if (firstPart) { T.findPart(firstPart); log.push('found part: ' + (document.querySelector('.cadSide .cadValue.small')?.textContent || 'none')); }
               await shot('2-bom-selected');
               T.showLeft('tree');
-              T.setMode('xray'); await shot('3-xray');
+              const tx = performance.now(); T.setMode('xray'); log.push('xray on in ' + Math.round(performance.now() - tx) + 'ms'); await T.edges(); log.push('outlines ready ' + Math.round((performance.now() - tx) / 1000) + 's after X-ray (background start at load)'); await shot('3-xray');
               T.setMode('shaded'); T.setSection(true); await shot('4-section'); T.setSection(false);
               T.setExplode(0.6); await shot('5-explode'); T.setExplode(0);
               const intake = T.subs().find(n => /Intake/i.test(n));
