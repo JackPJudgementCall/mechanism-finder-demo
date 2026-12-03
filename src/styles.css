@@ -215,6 +215,64 @@ details summary:hover { color: var(--text); }
 .cadLabels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .measureLabel { position: absolute; transform: translate(-50%, -140%); background: var(--accent); color: #fff; font-weight: 700; font-size: 12.5px; padding: 3px 9px; border-radius: 999px; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,.25); }
 
+/* ---------- CAD Explorer (full screen) ---------- */
+.cadOverlay:has(.explorer) { padding: 12px; }
+.cadModal.explorer { width: 100%; height: 100%; border-radius: 18px; }
+.cadTitle { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.cadTitle strong { font-family: var(--display); font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cadVersion { margin: 0; max-width: 280px; }
+.cadLeft { width: 300px; flex-shrink: 0; border-right: 1px solid var(--border); display: flex; flex-direction: column; background: var(--surface); min-height: 0; }
+.cadTabs { display: flex; gap: 4px; padding: 10px 10px 6px; }
+.cadTab { flex: 1; background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 8px 10px; font-weight: 700; font-size: 13px; color: var(--text-2); }
+.cadTab.on { background: var(--text); border-color: var(--text); color: var(--surface); }
+.cadLeft > input[type=search] { margin: 4px 10px 8px; border-radius: 999px; }
+.cadList { flex: 1; overflow-y: auto; padding: 0 6px 12px; display: flex; flex-direction: column; }
+.cadList select { margin: 6px 4px; }
+.treeRow { display: flex; align-items: center; gap: 2px; min-height: 34px; border-radius: 8px; }
+.treeRow:hover { background: var(--surface-2); }
+.treeRow.sel { background: var(--blue-soft); }
+.treeRow.off .treeName { color: var(--text-3); text-decoration: line-through; }
+.treeCaret, .treeEye { background: none; border: none; width: 28px; height: 30px; flex-shrink: 0; color: var(--text-2); font-size: 13px; border-radius: 6px; }
+.treeEye { font-size: 14px; opacity: .75; }
+.treeEye:hover, .treeCaret:hover { background: var(--border); opacity: 1; }
+.treeName { flex: 1; min-width: 0; text-align: left; background: none; border: none; padding: 6px 4px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: 6px; }
+.treeCount { font-size: 11px; color: var(--text-3); padding: 0 8px; }
+.bomTotals { padding: 4px 6px; }
+.bomRow { display: flex; gap: 10px; align-items: flex-start; width: 100%; text-align: left; background: none; border: none; border-bottom: 1px solid var(--border); padding: 9px 8px; border-radius: 8px; }
+.bomRow:hover { background: var(--surface-2); }
+.bomQty { font-family: var(--display); font-weight: 800; color: var(--accent); min-width: 34px; }
+.bomText { display: flex; flex-direction: column; min-width: 0; }
+.bomName { font-weight: 600; font-size: 13px; word-break: break-word; }
+.cadStageWrap { flex: 1; min-width: 0; position: relative; display: flex; flex-direction: column; }
+.cadStageWrap .cadStage { flex: 1; min-height: 0; }
+/* Toolbar: a strip above the 3D view, so it never covers the model */
+.cadToolbar { order: -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 10px 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.cadToolbar .toolBtn { padding: 7px 12px; font-size: 13px; }
+.tbGroup { display: flex; align-items: center; gap: 6px; }
+.tbGroup + .tbGroup { padding-left: 18px; border-left: 1px solid var(--border); }
+.tbLabel { font-family: var(--display); font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .8px; color: var(--text-3); margin-right: 2px; }
+.tbGroup select { margin: 0; padding: 7px 10px; border-radius: 999px; font-size: 13px; }
+.tbGroup input[type=range] { width: 120px; }
+.tbExtras { display: inline-flex; align-items: center; gap: 6px; }
+.tbExtras[hidden] { display: none; }
+.toolBtn.small { padding: 6px 10px; }
+.cadSide { width: 300px; gap: 12px; }
+.cadCard { display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+.cadCard[hidden] { display: none; }
+.cadH { font-family: var(--display); font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .8px; color: var(--text-3); margin: 0; }
+.loadBox .primary { align-self: flex-start; }
+.factGrid { display: grid; grid-template-columns: 92px 1fr; gap: 4px 10px; font-size: 13px; overflow-wrap: anywhere; }
+.linkRow { background: none; border: none; text-align: left; color: var(--link); font-weight: 600; padding: 4px 0; }
+.cadStatus { min-height: 20px; }
+.keysPanel { position: absolute; right: 16px; top: 70px; width: 360px; max-height: calc(100% - 120px); overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; gap: 10px; animation: rise .15s ease; }
+.keysPanel .keys { grid-template-columns: 104px 1fr; gap: 7px 12px; font-size: 13px; }
+.keysPanel .textBtn { align-self: flex-start; }
+
+/* Keyboard users always see where they are (accessibility) */
+:focus { outline: none; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 8px; }
+.cadStage canvas:focus-visible { outline-offset: -3px; }
+
 /* ---------- Category tabs (Mechanisms) ---------- */
 .catTabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 26px; }
 .catTab { background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 8px 18px; color: var(--text-2); font-weight: 600; box-shadow: var(--shadow-sm); transition: all .15s; }

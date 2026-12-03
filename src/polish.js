@@ -32,6 +32,7 @@ const SHORTCUTS = [
 function setupShortcuts() {
   document.addEventListener('keydown', (e) => {
     if (document.querySelector('.tourCard')) return; // the tour handles its own keys
+    if (document.querySelector('.cadOverlay')) return; // the CAD explorer handles its own keys
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
 
     if (e.key === 'Escape') {

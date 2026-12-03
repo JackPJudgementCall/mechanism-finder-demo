@@ -1,15 +1,18 @@
 // THROWAWAY DEMO — written by Claude, not student work.
-// 3D CAD viewer: opens over the app when you click an Onshape CAD card.
-// Shows Onshape's picture right away; the spinnable 3D model loads on request (slow the first time,
-// then saved). Measuring tools: overall size, weight (from the CAD's materials), point-to-point
-// distances, and a part inspector. Uses three.js (MIT license), copied into src/vendor.
-// Onshape exports models in meters (the glTF standard), so 1 unit = 1 m.
+// CAD Explorer: everything you'd do to LOOK AT and UNDERSTAND a finished Onshape CAD, without editing it.
+//   Left:   parts tree (browse, search, hide/show) and parts list (bill of materials: qty, material, weight)
+//   Middle: the 3D model, standard views, display modes (shaded / X-ray / wireframe), cut-in-half
+//           (section), pull-apart (exploded view), measure, select, save a picture
+//   Right:  overview (size, weight, counts, versions, drawings) and details of whatever is selected
+// Built for people who don't know Onshape: plain-English labels, big targets, everything works from
+// the keyboard (press K for the list), and the status line says what to do next.
+// Uses three.js (MIT), copied into src/vendor. Onshape exports in meters, with Z pointing up.
 
 import * as THREE from './vendor/three.module.js';
 import { GLTFLoader } from './vendor/GLTFLoader.js';
 import { OrbitControls } from './vendor/OrbitControls.js';
 
-let current = null; // the open viewer and everything it created
+// ---------- Small helpers ----------
 
 function make(tag, text, cls) {
   const e = document.createElement(tag);
@@ -17,350 +20,854 @@ function make(tag, text, cls) {
   if (cls) e.className = cls;
   return e;
 }
-
-// Lengths in both inches and millimeters, since FRC teams use both.
-const IN_PER_M = 39.3701;
+function button(label, title, onClick, cls = 'toolBtn') {
+  const b = make('button', label, cls);
+  b.type = 'button';
+  b.title = title;
+  b.setAttribute('aria-label', title);
+  b.addEventListener('click', onClick);
+  return b;
+}
+const IN_PER_M = 39.3701, LB_PER_KG = 2.20462;
 const len = (m) => `${(m * IN_PER_M).toFixed(m * IN_PER_M < 10 ? 2 : 1)} in (${Math.round(m * 1000)} mm)`;
-const size3 = (v) => {
-  // Largest to smallest: which axis is "up" depends on how the team modeled it.
-  const d = [v.x, v.y, v.z].sort((a, b) => b - a);
-  return `${d.map(x => (x * IN_PER_M).toFixed(1)).join(' × ')} in`;
-};
-const size3mm = (v) => [v.x, v.y, v.z].sort((a, b) => b - a).map(x => Math.round(x * 1000)).join(' × ') + ' mm';
+const dims = (v) => [v.x, v.y, v.z].sort((a, b) => b - a); // largest first
+const size3 = (v) => `${dims(v).map(x => (x * IN_PER_M).toFixed(1)).join(' × ')} in`;
+const size3mm = (v) => `${dims(v).map(x => Math.round(x * 1000)).join(' × ')} mm`;
+const clean = (n) => String(n || '').replace(/\s*<\d+>\s*$/, '').trim() || 'Unnamed';
+// The 3D library tidies names (spaces become _, some symbols are dropped); Onshape's real name is kept in userData.
+const nm = (o) => clean(o?.userData?.name || o?.name);
+const massLb = (s) => { const m = String(s).match(/([\d.]+)\s*lb/); return m ? Number(m[1]) : null; };
+
+let V = null; // everything belonging to the open explorer
+
+// ---------- Open / close ----------
 
 function close() {
-  if (!current) return;
-  cancelAnimationFrame(current.frame);
-  current.observer?.disconnect();
-  current.controls?.dispose();
-  current.renderer?.dispose();
-  current.overlay.remove();
-  document.removeEventListener('keydown', onKey);
-  current = null;
+  if (!V) return;
+  cancelAnimationFrame(V.frame);
+  V.observer?.disconnect();
+  V.controls?.dispose();
+  V.renderer?.dispose();
+  V.overlay.remove();
+  document.removeEventListener('keydown', onKey, true);
+  V = null;
 }
-const onKey = (e) => {
-  if (e.key !== 'Escape' || !current) return;
-  // Esc first leaves a measuring tool, then closes the viewer.
-  if (current.tool) current.setTool?.(null); else close();
-};
 
 async function show(url, title) {
   close();
   const overlay = make('div', null, 'cadOverlay');
-  const modal = make('div', null, 'cadModal');
-  const head = make('div', null, 'cadHead');
-  const name = make('strong', title || 'CAD model');
-  const load = make('button', 'Load 3D', 'primary');
-  load.hidden = true;
-  const onshape = make('button', 'Open in Onshape', 'textBtn');
-  onshape.addEventListener('click', () => window.api.openExternal(url));
-  const x = make('button', '✕', 'textBtn cadClose');
-  x.title = 'Close (Esc)';
-  x.addEventListener('click', close);
-  head.append(name, load, onshape, x);
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-label', `CAD Explorer: ${title || 'model'}`);
+  const modal = make('div', null, 'cadModal explorer');
 
+  // Header
+  const head = make('div', null, 'cadHead');
+  const titleBox = make('div', null, 'cadTitle');
+  const name = make('strong', title || 'CAD model');
+  const sub = make('span', '', 'hint small');
+  titleBox.append(name, sub);
+  const versionSel = document.createElement('select');
+  versionSel.className = 'cadVersion';
+  versionSel.hidden = true;
+  versionSel.setAttribute('aria-label', 'Which version of the CAD to view');
+  const pictureBtn = button('📷 Save picture', 'Save a picture of this view (P)', () => savePicture(), 'textBtn');
+  pictureBtn.disabled = true;
+  const keysBtn = button('⌨ Keys', 'Keyboard controls (K)', () => toggleKeys(), 'textBtn');
+  const onshapeBtn = button('Open in Onshape', 'Open this model on the Onshape website', () => window.api.openExternal(url), 'textBtn');
+  const x = button('✕', 'Close (Esc)', close, 'textBtn cadClose');
+  head.append(titleBox, versionSel, pictureBtn, keysBtn, onshapeBtn, x);
+
+  // Body: left panel, stage, right panel
   const body = make('div', null, 'cadBody');
+  const left = make('aside', null, 'cadLeft');
+  left.hidden = true;
+  const stageWrap = make('div', null, 'cadStageWrap');
   const stage = make('div', null, 'cadStage');
-  const side = make('aside', null, 'cadSide');
-  body.append(stage, side);
-  const status = make('p', 'Asking Onshape for a picture…', 'hint');
+  stageWrap.append(stage);
+  const right = make('aside', null, 'cadSide');
+  body.append(left, stageWrap, right);
+  const status = make('p', 'Asking Onshape for a picture…', 'hint cadStatus');
+  status.setAttribute('aria-live', 'polite');
   modal.append(head, body, status);
   overlay.append(modal);
   overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
   document.body.append(overlay);
-  document.addEventListener('keydown', onKey);
-  current = { overlay, side, measures: [] };
-  const mine = current;
+  document.addEventListener('keydown', onKey, true);
 
-  // Side panel: size (after 3D loads), weight (asked for right away), tools.
-  const sizeBox = make('div', null, 'cadFact');
-  sizeBox.append(make('span', 'Overall size', 'cadLabel'), make('span', 'Load 3D to measure', 'hint'));
-  const weightBox = make('div', null, 'cadFact');
-  weightBox.append(make('span', 'Weight (from the CAD\'s materials)', 'cadLabel'), make('span', 'Calculating… (about 30 s the first time)', 'hint loading'));
-  const tools = make('div', null, 'cadTools');
-  tools.hidden = true;
-  const results = make('div', null, 'cadResults');
-  side.append(sizeBox, weightBox, tools, results);
-  mine.sizeBox = sizeBox; mine.tools = tools; mine.results = results;
+  V = { url, title, overlay, head, name, sub, versionSel, pictureBtn, left, stage, stageWrap, right, status, measures: [], hidden: new Set(), selected: null, tool: 'select' };
+  const me = V;
+  const alive = () => V === me;
 
+  // Right panel skeleton: overview first (fills in as answers arrive).
+  const overview = make('section', null, 'cadCard');
+  overview.append(make('h4', 'Overview', 'cadH'));
+  const sizeRow = fact('Overall size', 'Load 3D to measure', true);
+  const weightRow = fact('Weight (from the CAD\'s materials)', 'Calculating… (about 30 s the first time)', true);
+  weightRow.lastChild.classList.add('loading');
+  overview.append(sizeRow, weightRow);
+  const loadBox = make('section', null, 'cadCard loadBox');
+  const selBox = make('section', null, 'cadCard');
+  selBox.hidden = true;
+  const measBox = make('section', null, 'cadCard');
+  measBox.hidden = true;
+  const docBox = make('section', null, 'cadCard');
+  docBox.hidden = true;
+  right.append(overview, loadBox, selBox, measBox, docBox);
+  Object.assign(me, { overview, sizeRow, weightRow, loadBox, selBox, measBox, docBox });
+
+  // Weight (Onshape mass properties)
   window.api.onshapeMass(url).then(r => {
-    if (current !== mine) return;
-    const v = weightBox.lastChild;
-    v.className = '';
-    if (r.error === 'no-key') { weightBox.remove(); return; }
-    if (r.error || !r.kg) { v.textContent = r.error || 'No materials set in this CAD, so no weight.'; v.className = 'hint'; return; }
-    v.textContent = `${(r.kg * 2.20462).toFixed(1)} lb (${r.kg.toFixed(1)} kg)`;
+    if (!alive()) return;
+    const v = weightRow.lastChild;
+    v.classList.remove('loading');
+    if (r.error === 'no-key') { weightRow.remove(); return; }
+    if (r.error || !r.kg) { v.textContent = r.error || 'No materials set in this CAD, so no weight.'; return; }
+    v.textContent = `${(r.kg * LB_PER_KG).toFixed(1)} lb (${r.kg.toFixed(1)} kg)`;
     v.className = 'cadValue';
-    if (r.missing) weightBox.append(make('span', `${r.missing} parts have no material in the CAD and count as zero, so the real weight is higher.`, 'hint small'));
+    if (r.missing) weightRow.append(make('span', `${r.missing} parts have no material and count as zero, so the real weight is higher.`, 'hint small'));
   });
 
+  // Document info: name, versions, drawings
+  window.api.onshapeDoc(url).then(d => {
+    if (!alive() || d.error) return;
+    sub.textContent = `${d.name}${d.owner ? ` · by ${d.owner}` : ''} · viewing ${d.viewing}`;
+    if (d.versions?.length) {
+      versionSel.replaceChildren(make('option', 'Latest (main workspace)'));
+      versionSel.options[0].value = '';
+      for (const ver of [...d.versions].reverse()) {
+        const o = make('option', `Version: ${ver.name} (${String(ver.date).slice(0, 10)})`);
+        o.value = ver.id;
+        versionSel.append(o);
+      }
+      const m = url.match(/\/v\/([0-9a-f]{24})/);
+      versionSel.value = m ? m[1] : '';
+      versionSel.hidden = false;
+      versionSel.addEventListener('change', () => {
+        // Same document and tab, different saved version. A new version needs its own 3D export.
+        const base = url.match(/documents\/([0-9a-f]{24})\/[wvm]\/[0-9a-f]{24}(\/e\/[0-9a-f]{24})?/);
+        if (!base) return;
+        const next = versionSel.value
+          ? `https://cad.onshape.com/documents/${base[1]}/v/${versionSel.value}${base[2] || ''}`
+          : url.replace(/\/v\/[0-9a-f]{24}/, '/w/' + (url.match(/\/w\/([0-9a-f]{24})/)?.[1] || ''));
+        show(versionSel.value ? next : (me.workspaceUrl || url), title);
+      });
+    }
+    me.workspaceUrl = url.includes('/w/') ? url : me.workspaceUrl;
+    if (d.drawings?.length) {
+      docBox.hidden = false;
+      docBox.replaceChildren(make('h4', 'Drawings', 'cadH'), make('p', 'Flat, dimensioned drawings made in Onshape. They open on the Onshape website.', 'hint small'));
+      for (const dr of d.drawings) {
+        const base = url.match(/documents\/([0-9a-f]{24})\/([wvm])\/([0-9a-f]{24})/);
+        docBox.append(button(`📐 ${dr.name}`, `Open the drawing "${dr.name}" in Onshape`, () => window.api.openExternal(`https://cad.onshape.com/documents/${base[1]}/${base[2]}/${base[3]}/e/${dr.id}`), 'linkRow'));
+      }
+    }
+  });
+
+  // Picture first, then the 3D model on request
   const info = await window.api.onshapeInfo(url);
-  if (current !== mine) return; // closed while waiting
-  if (info.error === 'no-key') {
-    // No Onshape key on this computer (e.g. someone else's): just open the model in the browser.
-    close();
-    window.api.openExternal(url);
-    return;
-  }
-  if (info.error) {
-    status.textContent = `${info.error} You can still open it in Onshape.`;
-    return;
-  }
+  if (!alive()) return;
+  if (info.error === 'no-key') { close(); window.api.openExternal(url); return; }
+  if (info.error) { status.textContent = `${info.error} You can still open it in Onshape.`; return; }
   const img = make('img', null, 'cadThumb');
   img.src = info.img;
-  img.alt = info.name;
+  img.alt = `Picture of ${info.name}`;
   stage.append(img);
   name.textContent = title ? `${title} · ${info.name}` : info.name;
+  me.elementName = info.name;
 
-  const start = () => { load.hidden = true; load3d(url, stage, status, mine); };
-  load.addEventListener('click', start);
-  if (info.has3d) {
-    start(); // saved earlier: opens in a few seconds
-  } else {
-    load.hidden = false;
-    status.textContent = 'Picture from Onshape. "Load 3D" downloads the model so you can spin and measure it: the first time takes Onshape 3–5 minutes (about 40 MB); after that it opens instantly.';
+  const start = () => { loadBox.hidden = true; load3d(me); };
+  if (info.has3d) start();
+  else {
+    loadBox.replaceChildren(
+      make('h4', 'Explore it in 3D', 'cadH'),
+      make('p', 'Spin it, take it apart, cut it in half, see every part and measure anything. Onshape needs 3–5 minutes to prepare a model the first time (about 40 MB); after that it opens in seconds.', 'hint'),
+      button('Load 3D model', 'Download the 3D model from Onshape', start, 'primary'));
+    status.textContent = 'This is Onshape\'s picture of the model. Click "Load 3D model" on the right to explore it.';
   }
 }
 
-async function load3d(url, stage, status, mine) {
+function fact(label, value, big) {
+  const row = make('div', null, 'cadFact');
+  row.append(make('span', label, 'cadLabel'), make('span', value, big ? 'hint' : ''));
+  return row;
+}
+
+// ---------- Loading the 3D model ----------
+
+async function load3d(me) {
   const t0 = Date.now();
   const tick = setInterval(() => {
     const s = Math.round((Date.now() - t0) / 1000);
-    status.textContent = `Onshape is preparing the 3D model… ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} (the first time takes 3–5 minutes; you can keep using the app and come back)`;
+    me.status.textContent = `Onshape is preparing the 3D model… ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}. The first time takes 3–5 minutes; you can keep using the app and come back.`;
   }, 1000);
-  const r = await window.api.onshapeModel(url);
+  const r = await window.api.onshapeModel(me.url);
   clearInterval(tick);
-  if (current !== mine) return;
-  if (r.error) { status.textContent = r.error === 'no-key' ? 'No Onshape API key on this computer.' : r.error; return; }
-
-  status.textContent = 'Building the 3D view…';
+  if (V !== me) return;
+  if (r.error) { me.status.textContent = r.error === 'no-key' ? 'No Onshape API key on this computer.' : r.error; return; }
+  me.status.textContent = 'Building the 3D view…';
   await new Promise(res => setTimeout(res, 30)); // let the message paint before the heavy work
-  new GLTFLoader().parse(r.gltf, '', (gltf) => {
-    if (current !== mine) return;
-    mount(gltf.scene, stage, mine, status);
-  }, (err) => { status.textContent = `Couldn't read the 3D model (${err.message || err}).`; });
+  new GLTFLoader().parse(r.gltf, '', (gltf) => { if (V === me) mount(me, gltf.scene); },
+    (err) => { me.status.textContent = `Couldn't read the 3D model (${err.message || err}).`; });
+  // The parts list loads alongside (it's quick).
+  window.api.onshapeBom(me.url).then(b => { if (V === me) { me.bom = b; if (me.renderBom) me.renderBom(); } });
 }
 
-const HELP = 'Drag to spin · right-drag to pan · scroll to zoom · Esc to close';
+// ---------- The 3D scene and every tool ----------
 
-function mount(model, stage, mine, status) {
-  const w = stage.clientWidth, h = stage.clientHeight;
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
+const HELP = 'Drag to spin · right-drag to move · scroll to zoom · click a part to select it · press K for all keys';
+
+function mount(me, scene3d) {
+  const { stage, status } = me;
+  const W = stage.clientWidth, H = stage.clientHeight;
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); // keeps the image for "Save picture"
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setSize(w, h);
+  renderer.setSize(W, H);
+  renderer.localClippingEnabled = true; // for "Cut in half"
   stage.replaceChildren(renderer.domElement);
-  const labels = make('div', null, 'cadLabels'); // HTML labels drawn over the 3D view
+  renderer.domElement.setAttribute('aria-label', '3D view of the model. Use the toolbar or keyboard to explore.');
+  renderer.domElement.tabIndex = 0;
+  const labels = make('div', null, 'cadLabels');
   stage.append(labels);
 
   const scene = new THREE.Scene();
-  // Background follows the light/dark theme (the --stage color in styles.css).
-  const stageColor = getComputedStyle(document.documentElement).getPropertyValue('--stage').trim() || '#eef1f6';
-  scene.background = new THREE.Color(stageColor);
+  const bg = getComputedStyle(document.documentElement).getPropertyValue('--stage').trim() || '#eef1f6';
+  scene.background = new THREE.Color(bg);
   scene.add(new THREE.HemisphereLight(0xffffff, 0x2a2f3a, 2.4));
 
-  // Metal parts look black without reflections to show; soften them so details stay visible.
-  model.traverse((o) => {
-    if (o.isMesh && o.material && o.material.metalness > 0.4) { o.material.metalness = 0.3; o.material.roughness = 0.55; }
+  // The model sits in a holder that stands it upright (Onshape's "up" is Z; the 3D view's is Y).
+  const root = scene3d.children.length === 1 ? scene3d.children[0] : scene3d;
+  const holder = new THREE.Group();
+  holder.add(scene3d);
+  scene.add(holder);
+  let upright = true;
+  holder.rotation.x = -Math.PI / 2;
+
+  // Every mesh's original material, so display modes can always go back.
+  const meshes = [];
+  const original = new Map();
+  scene3d.traverse(o => {
+    if (!o.isMesh) return;
+    meshes.push(o);
+    if (o.material.metalness > 0.4) { o.material.metalness = 0.3; o.material.roughness = 0.55; } // metal looks black without reflections
+    original.set(o, o.material);
   });
 
-  // Center the model and back the camera off to fit it.
-  const box = new THREE.Box3().setFromObject(model);
-  const size = box.getSize(new THREE.Vector3()), center = box.getCenter(new THREE.Vector3());
-  model.position.sub(center);
-  scene.add(model);
-  const dim = Math.max(size.x, size.y, size.z) || 1;
-  const camera = new THREE.PerspectiveCamera(45, w / h, dim / 500, dim * 50);
-  camera.position.set(dim * 1.1, dim * 0.8, dim * 1.3);
+  // "Parts": the first named node above each mesh (Onshape names every part).
+  const partOf = (obj) => { let o = obj; while (o.parent && o !== root && !o.name) o = o.parent; return o; };
+  const parts = [...new Set(meshes.map(partOf))];
+  const subassemblies = root.children.filter(c => c.name);
+  const meshesUnder = (node) => { const out = []; node.traverse(o => { if (o.isMesh) out.push(o); }); return out; };
+  const subOf = (node) => { let o = node; while (o.parent && o.parent !== root) o = o.parent; return o.parent === root ? o : null; };
+
+  // Center the model on the origin.
+  let modelBox = new THREE.Box3(), modelSize = new THREE.Vector3(), modelCenter = new THREE.Vector3();
+  function recenter() {
+    holder.position.set(0, 0, 0);
+    holder.updateMatrixWorld(true);
+    modelBox.setFromObject(holder);
+    modelBox.getCenter(modelCenter);
+    holder.position.sub(modelCenter);
+    holder.updateMatrixWorld(true);
+    modelBox.setFromObject(holder);
+    modelBox.getSize(modelSize);
+    modelBox.getCenter(modelCenter);
+  }
+  recenter();
+  const dim = Math.max(modelSize.x, modelSize.y, modelSize.z) || 1;
+
+  const camera = new THREE.PerspectiveCamera(40, W / H, dim / 1000, dim * 60);
   const sun = new THREE.DirectionalLight(0xffffff, 1.8);
   sun.position.set(1, 1.5, 1);
-  camera.add(sun); // light follows the camera, so whatever you look at is lit
+  camera.add(sun); // light follows the camera
   scene.add(camera);
-
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
 
-  // ----- Overall size -----
-  mine.sizeBox.replaceChildren(make('span', 'Overall size (bounding box)', 'cadLabel'), make('span', size3(size), 'cadValue'), make('span', size3mm(size), 'hint small'));
-  mine.modelSize = size;
+  // ----- Camera: standard views and fitting -----
+  let flight = null;
+  function flyTo(pos, target, ms = 380) {
+    flight = { from: camera.position.clone(), to: pos, tFrom: controls.target.clone(), tTo: target, t0: performance.now(), ms };
+  }
+  function fit(box, dir) {
+    const sphere = box.getBoundingSphere(new THREE.Sphere());
+    const r = sphere.radius || dim / 2;
+    const dist = (r / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2))) * 1.08;
+    const d = (dir || camera.position.clone().sub(controls.target)).clone().normalize();
+    flyTo(sphere.center.clone().add(d.multiplyScalar(dist)), sphere.center.clone());
+  }
+  const VIEWS = {
+    iso: ['Iso', new THREE.Vector3(1, 0.75, 1)], front: ['Front', new THREE.Vector3(0, 0, 1)], back: ['Back', new THREE.Vector3(0, 0, -1)],
+    left: ['Left', new THREE.Vector3(-1, 0, 0)], right: ['Right', new THREE.Vector3(1, 0, 0)],
+    top: ['Top', new THREE.Vector3(0, 1, 0.0001)], bottom: ['Bottom', new THREE.Vector3(0, -1, 0.0001)],
+  };
+  const view = (k) => { fit(visibleBox(), VIEWS[k][1]); say(`${VIEWS[k][0]} view.`); };
+  function visibleBox() {
+    const b = new THREE.Box3();
+    for (const p of parts) if (isShown(p)) b.expandByObject(p);
+    return b.isEmpty() ? modelBox.clone() : b;
+  }
+  camera.position.copy(VIEWS.iso[1].clone().normalize().multiplyScalar(dim * 1.9));
+  controls.target.set(0, 0, 0);
 
-  // ----- Measuring tools -----
-  const markerGeo = new THREE.SphereGeometry(dim * 0.006, 16, 12);
-  const markerMat = new THREE.MeshBasicMaterial({ color: 0xf27a1a, depthTest: false });
-  const lineMat = new THREE.LineBasicMaterial({ color: 0xf27a1a, depthTest: false });
+  // ----- Materials: display modes, selection glow, section cut -----
+  const clip = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);
+  let mode = 'shaded'; // shaded | xray | wire
+  let sectionOn = false;
+  const derived = new Map(); // original material → { xray, wire }
+  // Selected parts glow hot pink: a color robots almost never use, so it stands out against any CAD.
+  const glow = new THREE.MeshStandardMaterial({ color: 0xff2d95, emissive: 0xff2d95, emissiveIntensity: 0.45, roughness: 0.5 });
+  function variant(mat) {
+    if (!derived.has(mat)) {
+      const xray = mat.clone(); xray.transparent = true; xray.opacity = 0.14; xray.depthWrite = false;
+      const wire = mat.clone(); wire.wireframe = true;
+      derived.set(mat, { xray, wire });
+    }
+    return derived.get(mat);
+  }
+  const selectedMeshes = new Set();
+  const origSide = new Map(); // each material's own side setting, restored when the cut is removed
+  function applyLook() {
+    const used = new Set([glow]);
+    for (const m of meshes) {
+      const base = original.get(m);
+      let mat = selectedMeshes.has(m) ? glow : mode === 'shaded' ? base : mode === 'xray' ? variant(base).xray : variant(base).wire;
+      m.material = mat;
+      used.add(mat);
+    }
+    for (const mat of used) {
+      if (!origSide.has(mat)) origSide.set(mat, mat.side);
+      mat.clippingPlanes = sectionOn ? [clip] : null;
+      mat.side = sectionOn ? THREE.DoubleSide : origSide.get(mat); // see inside the cut parts
+      mat.needsUpdate = true;
+    }
+  }
+
+  // ----- Hide / show / isolate -----
+  const isShown = (node) => { for (let o = node; o && o !== holder; o = o.parent) if (!o.visible) return false; return true; };
+  function setVisible(node, v) { node.visible = v; refreshTree(); }
+  function showAll() { scene3d.traverse(o => { o.visible = true; }); refreshTree(); say('Everything is showing again.'); }
+  function isolate(node) {
+    if (!node) return say('Select a part or group first, then Isolate shows only that.');
+    for (const p of parts) p.visible = false;
+    for (const s of root.children) s.visible = true;
+    let found = false;
+    node.traverse(o => { o.visible = true; if (o.isMesh) found = true; });
+    for (let o = node.parent; o && o !== holder; o = o.parent) o.visible = true;
+    // Keep part-level visibility: parts not under the node stay hidden.
+    for (const p of parts) { let under = false; for (let o = p; o; o = o.parent) if (o === node) under = true; p.visible = under; }
+    refreshTree();
+    if (found) fit(new THREE.Box3().setFromObject(node));
+    say(`Showing only ${nm(node)}. Press Shift+H (or "Show all") to bring everything back.`);
+  }
+
+  // ----- Selection -----
+  const bomRow = (name) => (me.bom?.rows || []).find(r => r.name === clean(name));
+  function select(node, nodesGroup) {
+    selectedMeshes.clear();
+    me.selected = node;
+    me.selectedGroup = nodesGroup || null;
+    const targets = nodesGroup || (node ? [node] : []);
+    for (const t of targets) meshesUnder(t).forEach(m => selectedMeshes.add(m));
+    applyLook();
+    renderSelected();
+    refreshTree();
+  }
+  function renderSelected() {
+    const box = me.selBox;
+    const node = me.selected;
+    if (!node) { box.hidden = true; return; }
+    box.hidden = false;
+    const group = me.selectedGroup;
+    const isPart = parts.includes(node);
+    const b = new THREE.Box3();
+    (group || [node]).forEach(n => b.expandByObject(n));
+    const s = b.getSize(new THREE.Vector3());
+    const row = isPart ? bomRow(nm(node)) : null;
+    const path = [];
+    for (let o = node.parent; o && o !== root && o !== holder; o = o.parent) if (o.name) path.unshift(nm(o));
+    const count = new Set([...(group || [node])].flatMap(n => meshesUnder(n).map(partOf))).size;
+    box.replaceChildren(make('h4', isPart ? 'Selected part (glowing pink)' : 'Selected group (glowing pink)', 'cadH'), make('div', nm(node), 'cadValue small'));
+    if (path.length) box.append(make('div', `in ${path.join(' › ')}`, 'hint small'));
+    const facts = make('div', null, 'factGrid');
+    const add = (k, v) => { if (v) facts.append(make('span', k, 'hint'), make('span', v)); };
+    add('Size', size3(s));
+    add('', size3mm(s));
+    if (!isPart) add('Parts inside', String(count));
+    if (group) add('Copies', String(group.length));
+    if (row) {
+      add('On the robot', `${row.qty} ${row.qty === 1 ? 'copy' : 'copies'}`);
+      add('Material', row.material || 'not set in the CAD');
+      add('Weight each', row.mass || 'not set (no material)');
+      add('Part number', row.partNumber);
+      add('Vendor', row.vendor);
+      add('Description', row.description);
+    }
+    box.append(facts);
+    const acts = make('div', null, 'chips');
+    acts.append(
+      button('🎯 Zoom to it', 'Zoom the camera to the selection (Z)', () => fit(b), 'chip'),
+      button('◐ Isolate', 'Show only this (Q)', () => isolate(group ? group[0] : node), 'chip'),
+      button(isShown(node) ? '🙈 Hide' : '👁 Show', 'Hide or show it (H)', () => { (group || [node]).forEach(n => setVisible(n, !isShown(n))); renderSelected(); }, 'chip'),
+      button('✕ Deselect', 'Clear the selection', () => select(null), 'chip'));
+    box.append(acts);
+  }
+
+  // ----- Section ("Cut in half") -----
+  const section = { axis: 'front', amount: 0.5, flip: false };
+  const AXES = { front: ['Front to back', new THREE.Vector3(0, 0, 1)], side: ['Side to side', new THREE.Vector3(1, 0, 0)], top: ['Top to bottom', new THREE.Vector3(0, 1, 0)] };
+  function updateClip() {
+    const n = AXES[section.axis][1].clone().multiplyScalar(section.flip ? 1 : -1);
+    const lo = modelBox.min.dot(AXES[section.axis][1]), hi = modelBox.max.dot(AXES[section.axis][1]);
+    const at = lo + (hi - lo) * section.amount;
+    clip.normal.copy(n);
+    clip.constant = -n.dot(AXES[section.axis][1].clone().multiplyScalar(at));
+  }
+
+  // ----- Explode ("Pull apart") -----
+  let explodeAmount = 0;
+  let explodeData = null;
+  function prepareExplode() {
+    holder.updateMatrixWorld(true);
+    explodeData = parts.map(p => {
+      const parent = p.parent;
+      const worldOrigin = p.getWorldPosition(new THREE.Vector3());
+      const partCenter = new THREE.Box3().setFromObject(p).getCenter(new THREE.Vector3());
+      const sub = subOf(p);
+      const subCenter = sub ? new THREE.Box3().setFromObject(sub).getCenter(new THREE.Vector3()) : modelCenter.clone();
+      // Subassemblies move away from the robot's center; parts move away from their subassembly's center.
+      const t = subCenter.clone().sub(modelCenter).add(partCenter.clone().sub(subCenter).multiplyScalar(0.6));
+      const a = parent.worldToLocal(worldOrigin.clone());
+      const b = parent.worldToLocal(worldOrigin.clone().add(t));
+      return { p, orig: p.position.clone(), unit: b.sub(a) };
+    });
+  }
+  function setExplode(f) {
+    if (!explodeData) prepareExplode();
+    explodeAmount = f;
+    for (const d of explodeData) d.p.position.copy(d.orig).addScaledVector(d.unit, f);
+  }
+  function resetExplode() { if (explodeData) setExplode(0); explodeData = null; explodeAmount = 0; }
+
+  // ----- Upright toggle -----
+  function setUpright(v) {
+    resetExplode();
+    upright = v;
+    holder.rotation.x = v ? -Math.PI / 2 : 0;
+    recenter();
+    updateClip();
+    fit(modelBox, VIEWS.iso[1]);
+    say(v ? 'Standing upright (Onshape\'s up direction).' : 'Showing as exported (if the model looked tipped over, this may fix it).');
+  }
+
+  // ----- Picking (click a part / measure) -----
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
-  let pending = null;       // first point of a measurement in progress
-  let highlighted = null;   // { obj, saved materials } for the part inspector
-
-  const tools = mine.tools;
-  tools.hidden = false;
-  const measureBtn = make('button', '📏 Measure', 'toolBtn');
-  const inspectBtn = make('button', '🔍 Inspect part', 'toolBtn');
-  const clearBtn = make('button', 'Clear', 'textBtn');
-  tools.replaceChildren(make('span', 'Tools', 'cadLabel'), measureBtn, inspectBtn, clearBtn);
-
-  function setTool(t) {
-    mine.tool = t;
-    measureBtn.classList.toggle('on', t === 'measure');
-    inspectBtn.classList.toggle('on', t === 'inspect');
-    renderer.domElement.style.cursor = t ? 'crosshair' : '';
-    if (pending) { scene.remove(pending.marker); pending = null; }
-    status.textContent = t === 'measure' ? 'Measure: click a point on the model, then a second point. (Esc to stop)'
-      : t === 'inspect' ? 'Inspect: click any part to see its name and size. (Esc to stop)'
-      : HELP;
-  }
-  mine.setTool = setTool;
-  measureBtn.addEventListener('click', () => setTool(mine.tool === 'measure' ? null : 'measure'));
-  inspectBtn.addEventListener('click', () => setTool(mine.tool === 'inspect' ? null : 'inspect'));
-  clearBtn.addEventListener('click', () => {
-    for (const m of mine.measures) { scene.remove(m.a, m.b, m.line); m.label.remove(); }
-    mine.measures = [];
-    unhighlight();
-    renderResults();
-  });
-
-  function marker(p) {
-    const s = new THREE.Mesh(markerGeo, markerMat);
-    s.position.copy(p);
-    s.renderOrder = 10;
-    scene.add(s);
-    return s;
-  }
-
   function hitAt(ev) {
     const r = renderer.domElement.getBoundingClientRect();
     ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
     raycaster.setFromCamera(ndc, camera);
-    return raycaster.intersectObject(model, true)[0] || null;
+    for (const h of raycaster.intersectObject(holder, true)) {
+      if (!h.object.isMesh || !isShown(h.object)) continue;
+      if (sectionOn && clip.distanceToPoint(h.point) < 0) continue; // cut away
+      return h;
+    }
+    return null;
   }
 
-  function unhighlight() {
-    if (!highlighted) return;
-    highlighted.meshes.forEach(([mesh, mat]) => { mesh.material = mat; });
-    highlighted = null;
-    mine.part = null;
-  }
-
-  // The "part" a click landed on: Onshape names each part's node, so walk up to the first named one.
-  function partOf(obj) {
-    let o = obj;
-    while (o.parent && o.parent !== model && !o.name) o = o.parent;
-    return o;
-  }
-
-  function inspect(hit) {
-    unhighlight();
-    const part = partOf(hit.object);
-    const meshes = [];
-    part.traverse(o => { if (o.isMesh) meshes.push([o, o.material]); });
-    const glow = new THREE.MeshStandardMaterial({ color: 0x2f6bff, emissive: 0x2f6bff, emissiveIntensity: 0.35, roughness: 0.5 });
-    meshes.forEach(([mesh]) => { mesh.material = glow; });
-    highlighted = { meshes };
-    const s = new THREE.Box3().setFromObject(part).getSize(new THREE.Vector3());
-    mine.part = { name: part.name || hit.object.name || 'Unnamed part', size: s };
-    renderResults();
-  }
-
-  function measure(hit) {
-    const p = hit.point.clone();
-    if (!pending) { pending = { p, marker: marker(p) }; status.textContent = 'Now click the second point.'; return; }
-    const a = pending.marker, b = marker(p);
-    const geo = new THREE.BufferGeometry().setFromPoints([pending.p, p]);
-    const line = new THREE.Line(geo, lineMat);
+  // ----- Measure -----
+  const markerGeo = new THREE.SphereGeometry(dim * 0.005, 16, 12);
+  const markerMat = new THREE.MeshBasicMaterial({ color: 0xf27a1a, depthTest: false });
+  const lineMat = new THREE.LineBasicMaterial({ color: 0xf27a1a, depthTest: false });
+  let pending = null;
+  function marker(p) { const s = new THREE.Mesh(markerGeo, markerMat); s.position.copy(p); s.renderOrder = 10; scene.add(s); return s; }
+  function measurePoint(p) {
+    if (!pending) { pending = { p, m: marker(p) }; say('Now click the second point.'); return; }
+    const b = marker(p);
+    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([pending.p, p]), lineMat);
     line.renderOrder = 10;
     scene.add(line);
     const meters = pending.p.distanceTo(p);
     const label = make('div', len(meters).split(' (')[0], 'measureLabel');
     labels.append(label);
-    mine.measures.push({ a, b, line, label, meters, mid: pending.p.clone().add(p).multiplyScalar(0.5) });
+    me.measures.push({ a: pending.m, b, line, label, meters, mid: pending.p.clone().add(p).multiplyScalar(0.5) });
     pending = null;
-    status.textContent = 'Measured. Click two more points for another, or Esc to stop.';
-    renderResults();
+    renderMeasures();
+    say(`Measured ${len(meters)}. Click two more points for another, or Esc to stop measuring.`);
+  }
+  function clearMeasures() {
+    for (const m of me.measures) { scene.remove(m.a, m.b, m.line); m.label.remove(); }
+    me.measures = [];
+    if (pending) { scene.remove(pending.m); pending = null; }
+    renderMeasures();
+  }
+  function renderMeasures() {
+    const box = me.measBox;
+    box.hidden = !me.measures.length;
+    box.replaceChildren(make('h4', 'Measurements', 'cadH'));
+    me.measures.forEach((m, i) => {
+      const row = make('div', null, 'measureRow');
+      row.append(make('span', `${i + 1}.`, 'hint'), make('span', len(m.meters)),
+        button('✕', `Remove measurement ${i + 1}`, () => { scene.remove(m.a, m.b, m.line); m.label.remove(); me.measures.splice(me.measures.indexOf(m), 1); renderMeasures(); }, 'textBtn'));
+      box.append(row);
+    });
+    if (me.measures.length) box.append(button('Clear all', 'Remove every measurement', clearMeasures, 'textBtn'));
   }
 
-  function renderResults() {
-    const box = mine.results;
-    box.replaceChildren();
-    if (mine.part) {
-      const p = make('div', null, 'cadFact partFact');
-      p.append(make('span', 'Selected part', 'cadLabel'), make('span', mine.part.name, 'cadValue small'), make('span', size3(mine.part.size), ''), make('span', size3mm(mine.part.size), 'hint small'));
-      box.append(p);
-    }
-    if (mine.measures.length) {
-      box.append(make('span', 'Measurements', 'cadLabel'));
-      mine.measures.forEach((m, i) => {
-        const row = make('div', null, 'measureRow');
-        const del = make('button', '✕', 'textBtn');
-        del.title = 'Remove';
-        del.addEventListener('click', () => {
-          scene.remove(m.a, m.b, m.line); m.label.remove();
-          mine.measures.splice(mine.measures.indexOf(m), 1);
-          renderResults();
-        });
-        row.append(make('span', `${i + 1}.`, 'hint'), make('span', len(m.meters)), del);
-        box.append(row);
-      });
-    }
+  // ----- Tools: select (default) or measure -----
+  function setTool(t) {
+    me.tool = t;
+    toolbarState();
+    renderer.domElement.style.cursor = t === 'measure' ? 'crosshair' : '';
+    if (pending) { scene.remove(pending.m); pending = null; }
+    say(t === 'measure' ? 'Measure: click a point on the model, then a second point.' : HELP);
   }
 
-  // A click is a click only if the mouse barely moved (otherwise it was a drag to spin the model).
+  // Clicks (not drags) on the model select a part, or place measuring points.
   let down = null;
   renderer.domElement.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; });
   renderer.domElement.addEventListener('pointerup', (e) => {
-    if (!down || !mine.tool || e.button !== 0) return;
+    if (!down || e.button !== 0) return;
     const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
     down = null;
     if (moved > 4) return;
     const hit = hitAt(e);
-    if (!hit) return;
-    if (mine.tool === 'measure') measure(hit); else inspect(hit);
+    if (me.tool === 'measure') { if (hit) measurePoint(hit.point.clone()); return; }
+    if (!hit) { select(null); return; }
+    // Click once: the part. Click the same part again: its whole subassembly.
+    const part = partOf(hit.object);
+    if (me.selected === part) { const s = subOf(part); select(s || part); say(`Selected the whole ${nm(s || part)}.`); }
+    else { select(part); say(`Selected ${nm(part)}. Click it again to select its whole group.`); }
   });
+  renderer.domElement.addEventListener('dblclick', () => { if (me.selected) fit(new THREE.Box3().setFromObject(me.selected)); });
 
+  // ---------- Toolbar ----------
+  const bar = make('div', null, 'cadToolbar');
+  bar.setAttribute('role', 'toolbar');
+  bar.setAttribute('aria-label', '3D tools');
+  const group = (label, ...kids) => { const g = make('div', null, 'tbGroup'); g.append(make('span', label, 'tbLabel'), ...kids); return g; };
+
+  const viewSel = document.createElement('select');
+  viewSel.setAttribute('aria-label', 'Camera view');
+  viewSel.title = 'Camera view (0–6)';
+  [['', 'Choose a view…'], ['iso', '0 · Iso (3D)'], ['front', '1 · Front'], ['back', '2 · Back'], ['left', '3 · Left'], ['right', '4 · Right'], ['top', '5 · Top'], ['bottom', '6 · Bottom']]
+    .forEach(([v, t]) => { const o = make('option', t); o.value = v; viewSel.append(o); });
+  viewSel.addEventListener('change', () => { if (viewSel.value) view(viewSel.value); viewSel.value = ''; });
+  const fitBtn = button('⤢ Fit', 'Fit everything on screen (F)', () => { fit(visibleBox()); say('Fit to screen.'); });
+
+  const modeBtns = {
+    shaded: button('◼ Solid', 'Solid view (S)', () => setMode('shaded')),
+    xray: button('◻ X-ray', 'See-through view: shows hidden parts inside (X)', () => setMode('xray')),
+    wire: button('▦ Wireframe', 'Wireframe view: just the edges of each shape (W)', () => setMode('wire')),
+  };
+  function setMode(m) { mode = m; applyLook(); toolbarState(); say({ shaded: 'Solid view.', xray: 'X-ray view: selected parts stay solid so you can find them inside.', wire: 'Wireframe view.' }[m]); }
+
+  const cutBtn = button('✂ Cut in half', 'Cut the model open to see inside (C)', () => setSection(!sectionOn));
+  const cutAxis = document.createElement('select');
+  cutAxis.setAttribute('aria-label', 'Cut direction');
+  Object.entries(AXES).forEach(([k, [t]]) => { const o = make('option', t); o.value = k; cutAxis.append(o); });
+  cutAxis.addEventListener('change', () => { section.axis = cutAxis.value; updateClip(); });
+  const cutSlider = Object.assign(document.createElement('input'), { type: 'range', min: 0, max: 100, value: 50 });
+  cutSlider.setAttribute('aria-label', 'Where to cut');
+  cutSlider.addEventListener('input', () => { section.amount = cutSlider.value / 100; updateClip(); });
+  const cutFlip = button('⇄', 'Keep the other half', () => { section.flip = !section.flip; updateClip(); }, 'toolBtn small');
+  const cutExtras = make('span', null, 'tbExtras');
+  cutExtras.append(cutAxis, cutSlider, cutFlip);
+  function setSection(on) { sectionOn = on; cutExtras.hidden = !on; updateClip(); applyLook(); toolbarState(); say(on ? 'Cut in half. Drag the slider to move the cut, or change its direction.' : 'Cut removed.'); }
+
+  const explodeSlider = Object.assign(document.createElement('input'), { type: 'range', min: 0, max: 100, value: 0 });
+  explodeSlider.setAttribute('aria-label', 'Pull the parts apart');
+  explodeSlider.title = 'Pull apart (E toggles)';
+  explodeSlider.addEventListener('input', () => setExplode(explodeSlider.value / 100));
+
+  const selectBtn = button('👆 Select', 'Click parts to select them', () => setTool('select'));
+  const measureBtn = button('📏 Measure', 'Click two points to measure the distance (M)', () => setTool(me.tool === 'measure' ? 'select' : 'measure'));
+  const uprightBtn = button('↻ Upright', 'Turn the model upright, or back (U)', () => setUpright(!upright));
+  const showAllBtn = button('👁 Show all', 'Show every hidden part (Shift+H)', showAll);
+
+  bar.append(
+    group('View', viewSel, fitBtn, uprightBtn),
+    group('Look', modeBtns.shaded, modeBtns.xray, modeBtns.wire),
+    group('Inside', cutBtn, cutExtras),
+    group('Pull apart', explodeSlider),
+    group('Tools', selectBtn, measureBtn, showAllBtn));
+  me.stageWrap.append(bar);
+  cutExtras.hidden = true;
+  function toolbarState() {
+    for (const [k, b] of Object.entries(modeBtns)) { b.classList.toggle('on', mode === k); b.setAttribute('aria-pressed', String(mode === k)); }
+    cutBtn.classList.toggle('on', sectionOn); cutBtn.setAttribute('aria-pressed', String(sectionOn));
+    selectBtn.classList.toggle('on', me.tool === 'select');
+    measureBtn.classList.toggle('on', me.tool === 'measure'); measureBtn.setAttribute('aria-pressed', String(me.tool === 'measure'));
+    uprightBtn.classList.toggle('on', upright);
+  }
+
+  // ---------- Left panel: parts tree and parts list ----------
+  const left = me.left;
+  left.hidden = false;
+  const tabs = make('div', null, 'cadTabs');
+  tabs.setAttribute('role', 'tablist');
+  const treeTab = button('Parts tree', 'Browse the model\'s parts and groups', () => showLeft('tree'), 'cadTab');
+  const bomTab = button('Parts list', 'Every unique part: how many, material, and weight', () => showLeft('bom'), 'cadTab');
+  tabs.append(treeTab, bomTab);
+  const search = Object.assign(document.createElement('input'), { type: 'search', placeholder: 'Search parts…' });
+  search.setAttribute('aria-label', 'Search parts by name');
+  const listBox = make('div', null, 'cadList');
+  listBox.setAttribute('role', 'tree');
+  left.append(tabs, search, listBox);
+  let leftMode = 'tree';
+  function showLeft(m) {
+    leftMode = m;
+    treeTab.classList.toggle('on', m === 'tree'); treeTab.setAttribute('aria-selected', String(m === 'tree'));
+    bomTab.classList.toggle('on', m === 'bom'); bomTab.setAttribute('aria-selected', String(m === 'bom'));
+    search.placeholder = m === 'tree' ? 'Search parts…' : 'Search the parts list…';
+    m === 'tree' ? renderTree() : renderBom();
+  }
+  search.addEventListener('input', () => (leftMode === 'tree' ? renderTree() : renderBom()));
+
+  const expanded = new Set([root]);
+  const namedKids = (node) => node.children.filter(c => c.name);
+  const partCount = new Map();
+  const countParts = (node) => { if (!partCount.has(node)) partCount.set(node, new Set(meshesUnder(node).map(partOf)).size); return partCount.get(node); };
+
+  function treeRow(node, depth) {
+    const row = make('div', null, 'treeRow' + (me.selected === node ? ' sel' : '') + (isShown(node) ? '' : ' off'));
+    row.setAttribute('role', 'treeitem');
+    row.style.paddingLeft = `${6 + depth * 14}px`;
+    const kids = namedKids(node);
+    const caret = button(kids.length ? (expanded.has(node) ? '▾' : '▸') : '·', kids.length ? (expanded.has(node) ? 'Collapse' : 'Expand') : 'Part', () => {
+      if (!kids.length) return;
+      expanded.has(node) ? expanded.delete(node) : expanded.add(node);
+      renderTree();
+    }, 'treeCaret');
+    if (kids.length) row.setAttribute('aria-expanded', String(expanded.has(node)));
+    const eye = button(node.visible ? '👁' : '🙈', node.visible ? `Hide ${nm(node)}` : `Show ${nm(node)}`, () => setVisible(node, !node.visible), 'treeEye');
+    const label = button(nm(node), `Select ${nm(node)}`, () => { select(node); }, 'treeName');
+    label.addEventListener('dblclick', () => fit(new THREE.Box3().setFromObject(node)));
+    row.append(caret, eye, label);
+    if (kids.length) row.append(make('span', String(countParts(node)), 'treeCount'));
+    return row;
+  }
+  function renderTree() {
+    if (leftMode !== 'tree') return;
+    const scroll = listBox.scrollTop;
+    listBox.replaceChildren();
+    const q = search.value.trim().toLowerCase();
+    if (q) {
+      // Search: a flat list of matching parts and groups, with where they live.
+      const hits = [];
+      root.traverse(o => { if (o.name && o !== root && nm(o).toLowerCase().includes(q)) hits.push(o); });
+      listBox.append(make('div', `${hits.length} match${hits.length === 1 ? '' : 'es'}${hits.length > 200 ? ' (showing 200)' : ''}`, 'hint small'));
+      hits.slice(0, 200).forEach(o => listBox.append(treeRow(o, 0)));
+      return;
+    }
+    const walk = (node, depth) => {
+      for (const c of namedKids(node)) {
+        listBox.append(treeRow(c, depth));
+        if (expanded.has(c)) walk(c, depth + 1);
+      }
+    };
+    walk(root, 0);
+    listBox.scrollTop = scroll;
+  }
+  function refreshTree() { if (leftMode === 'tree') renderTree(); }
+
+  // Parts list (bill of materials) from Onshape
+  let bomSort = 'item';
+  function renderBom() {
+    if (leftMode !== 'bom') return;
+    listBox.replaceChildren();
+    const b = me.bom;
+    if (!b) { listBox.append(make('p', 'Loading the parts list…', 'hint loading')); return; }
+    if (b.error) { listBox.append(make('p', b.error === 'no-key' ? 'Needs an Onshape key.' : b.error, 'hint')); return; }
+    if (!b.rows.length) { listBox.append(make('p', b.note || 'No parts list for this model.', 'hint')); return; }
+    const q = search.value.trim().toLowerCase();
+    let rows = b.rows.filter(r => !q || `${r.name} ${r.description} ${r.material} ${r.partNumber} ${r.vendor}`.toLowerCase().includes(q));
+    const sorts = { item: (a, c) => Number(a.item) - Number(c.item), qty: (a, c) => c.qty - a.qty, mass: (a, c) => (massLb(c.mass) ?? -1) * c.qty - (massLb(a.mass) ?? -1) * a.qty, name: (a, c) => a.name.localeCompare(c.name) };
+    rows = [...rows].sort(sorts[bomSort]);
+    const pieces = b.rows.reduce((s, r) => s + r.qty, 0);
+    const listed = b.rows.reduce((s, r) => s + (massLb(r.mass) ?? 0) * r.qty, 0);
+    const missing = b.rows.filter(r => massLb(r.mass) == null).length;
+    listBox.append(make('div', `${b.rows.length} unique parts · ${pieces} pieces in total · ${listed.toFixed(1)} lb listed${missing ? ` (${missing} parts have no weight)` : ''}`, 'hint small bomTotals'));
+    const sortSel = document.createElement('select');
+    sortSel.setAttribute('aria-label', 'Sort the parts list');
+    [['item', 'Sort: Onshape order'], ['qty', 'Sort: most copies'], ['mass', 'Sort: heaviest total'], ['name', 'Sort: name A–Z']].forEach(([v, t]) => { const o = make('option', t); o.value = v; sortSel.append(o); });
+    sortSel.value = bomSort;
+    sortSel.addEventListener('change', () => { bomSort = sortSel.value; renderBom(); });
+    listBox.append(sortSel);
+    for (const r of rows.slice(0, 400)) {
+      const row = button('', `Find ${r.name} in the model`, () => findPart(r.name), 'bomRow');
+      row.append(make('span', `${r.qty}×`, 'bomQty'));
+      const txt = make('span', null, 'bomText');
+      txt.append(make('span', r.name, 'bomName'), make('span', [r.material || 'no material', r.mass || null, r.description || null].filter(Boolean).join(' · '), 'hint small'));
+      row.append(txt);
+      listBox.append(row);
+    }
+  }
+  me.renderBom = renderBom;
+  // Select every copy of a part by its name and zoom to them.
+  function findPart(name) {
+    const copies = parts.filter(p => nm(p) === name);
+    if (!copies.length) return say(`"${name}" is in the parts list but not drawn in the 3D model (it may be hidden or excluded in Onshape).`);
+    select(copies[0], copies);
+    const b = new THREE.Box3(); copies.forEach(c => b.expandByObject(c));
+    fit(b);
+    say(`Found ${copies.length} ${copies.length === 1 ? 'copy' : 'copies'} of ${name}.`);
+  }
+
+  // ---------- Right panel: overview ----------
+  me.sizeRow.replaceChildren(make('span', 'Overall size', 'cadLabel'), make('span', size3(modelSize), 'cadValue'), make('span', size3mm(modelSize), 'hint small'));
+  const counts = make('div', null, 'cadFact');
+  counts.append(make('span', 'What\'s in it', 'cadLabel'), make('span', `${parts.length} parts in ${subassemblies.length} group${subassemblies.length === 1 ? '' : 's'}`));
+  const chips = make('div', null, 'chips');
+  subassemblies.forEach(s => chips.append(button(nm(s), `Select the ${nm(s)} group`, () => { select(s); fit(new THREE.Box3().setFromObject(s)); }, 'chip')));
+  counts.append(chips);
+  me.overview.append(counts);
+
+  // ---------- Keyboard (accessible from anywhere in the explorer) ----------
+  const orbit = (dTheta, dPhi) => {
+    const off = camera.position.clone().sub(controls.target);
+    const s = new THREE.Spherical().setFromVector3(off);
+    s.theta += dTheta; s.phi = Math.min(Math.PI - 0.05, Math.max(0.05, s.phi + dPhi));
+    camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(s));
+  };
+  const zoom = (k) => { const off = camera.position.clone().sub(controls.target).multiplyScalar(k); camera.position.copy(controls.target).add(off); };
+  me.keys = (e) => {
+    const k = e.key;
+    if (k === 'Escape') {
+      if (me.keysPanel) return toggleKeys();
+      if (me.tool === 'measure') return setTool('select');
+      if (sectionOn) return setSection(false);
+      if (me.selected) return select(null);
+      return close();
+    }
+    const views = { '0': 'iso', '1': 'front', '2': 'back', '3': 'left', '4': 'right', '5': 'top', '6': 'bottom' };
+    if (views[k]) return view(views[k]);
+    const step = 0.17;
+    switch (k) {
+      case 'ArrowLeft': return orbit(-step, 0);
+      case 'ArrowRight': return orbit(step, 0);
+      case 'ArrowUp': return orbit(0, -step);
+      case 'ArrowDown': return orbit(0, step);
+      case '+': case '=': return zoom(0.85);
+      case '-': case '_': return zoom(1.18);
+    }
+    switch (k.toLowerCase()) {
+      case 'f': return fit(visibleBox());
+      case 'z': return me.selected && fit(new THREE.Box3().setFromObject(me.selected));
+      case 's': return setMode('shaded');
+      case 'x': return setMode(mode === 'xray' ? 'shaded' : 'xray');
+      case 'w': return setMode(mode === 'wire' ? 'shaded' : 'wire');
+      case 'c': return setSection(!sectionOn);
+      case 'e': { const v = explodeAmount > 0 ? 0 : 0.6; explodeSlider.value = String(v * 100); setExplode(v); return say(v ? 'Pulled apart. Drag the "Pull apart" slider to adjust.' : 'Put back together.'); }
+      case 'm': return setTool(me.tool === 'measure' ? 'select' : 'measure');
+      case 'h': return e.shiftKey ? showAll() : me.selected && (setVisible(me.selected, !me.selected.visible), renderSelected());
+      case 'q': return isolate(me.selected);
+      case 'u': return setUpright(!upright);
+      case 'p': return savePicture();
+      case 'k': return toggleKeys();
+    }
+  };
+
+  // ---------- Save a picture ----------
+  me.savePicture = async () => {
+    renderer.render(scene, camera);
+    const r = await window.api.saveImage(renderer.domElement.toDataURL('image/png'), me.title || me.elementName || 'cad');
+    say(r.error || `Picture saved to ${r.file}`);
+  };
+  me.pictureBtn.disabled = false;
+
+  // ---------- Resize + draw loop ----------
   const observer = new ResizeObserver(() => {
-    const W = stage.clientWidth, H = stage.clientHeight;
-    if (!W || !H) return;
-    renderer.setSize(W, H);
-    camera.aspect = W / H;
+    const w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h);
+    camera.aspect = w / h;
     camera.updateProjectionMatrix();
   });
   observer.observe(stage);
+  Object.assign(me, { renderer, controls, observer });
 
-  Object.assign(mine, { renderer, controls, observer });
-  const v = new THREE.Vector3();
-  const loop = () => {
+  const proj = new THREE.Vector3();
+  const loop = (now) => {
+    if (flight) {
+      const t = Math.min(1, (now - flight.t0) / flight.ms), e = 1 - Math.pow(1 - t, 3);
+      camera.position.lerpVectors(flight.from, flight.to, e);
+      controls.target.lerpVectors(flight.tFrom, flight.tTo, e);
+      if (t >= 1) flight = null;
+    }
     controls.update();
     renderer.render(scene, camera);
-    // Keep each measurement's label over the middle of its line.
-    for (const m of mine.measures) {
-      v.copy(m.mid).project(camera);
-      const behind = v.z > 1;
-      m.label.style.display = behind ? 'none' : '';
-      m.label.style.left = `${(v.x * 0.5 + 0.5) * stage.clientWidth}px`;
-      m.label.style.top = `${(-v.y * 0.5 + 0.5) * stage.clientHeight}px`;
+    for (const m of me.measures) {
+      proj.copy(m.mid).project(camera);
+      m.label.style.display = proj.z > 1 ? 'none' : '';
+      m.label.style.left = `${(proj.x * 0.5 + 0.5) * stage.clientWidth}px`;
+      m.label.style.top = `${(-proj.y * 0.5 + 0.5) * stage.clientHeight}px`;
     }
-    mine.frame = requestAnimationFrame(loop);
+    me.frame = requestAnimationFrame(loop);
   };
-  loop();
-  status.textContent = `${HELP} · Use the tools on the right to measure.`;
 
-  let meshes = 0;
-  model.traverse(o => { if (o.isMesh) meshes++; });
-  stage.dataset.meshes = String(meshes); // read by the self-test
-  // For the self-test: measure across the whole model from code.
-  mine.testMeasure = () => {
-    const a = new THREE.Vector3(box.min.x, box.min.y, box.min.z).sub(center);
-    const b = new THREE.Vector3(box.max.x, box.min.y, box.min.z).sub(center);
-    setTool('measure');
-    measure({ point: a }); measure({ point: b });
-    return { measured: mine.measures.at(-1).meters, width: size.x };
-  };
-  // For screenshots: select a named part from code.
-  mine.testInspect = () => {
-    let mesh = null;
-    model.traverse(o => { if (!mesh && o.isMesh && partOf(o).name && /roller|shaft|plate|tube/i.test(partOf(o).name)) mesh = o; });
-    if (mesh) { setTool('inspect'); inspect({ object: mesh }); }
-    return mine.part?.name;
+  function say(text) { status.textContent = text; }
+  me.say = say;
+
+  applyLook();
+  toolbarState();
+  showLeft('tree');
+  fit(modelBox, VIEWS.iso[1]);
+  me.frame = requestAnimationFrame(loop);
+  say(`${HELP}.`);
+  renderer.domElement.focus();
+
+  // Hooks for the self-test.
+  stage.dataset.meshes = String(meshes.length);
+  me.test = {
+    parts: () => parts.length, subs: () => subassemblies.map(s => nm(s)), size: () => modelSize.clone(),
+    view, setMode, setSection, setExplode, isolate, showAll, findPart, select, partOf, meshes,
+    measure: () => {
+      const a = modelBox.min.clone(), b = new THREE.Vector3(modelBox.max.x, modelBox.min.y, modelBox.min.z);
+      setTool('measure'); measurePoint(a); measurePoint(b); setTool('select');
+      return { measured: me.measures.at(-1).meters, width: modelSize.x };
+    },
+    visibleParts: () => parts.filter(isShown).length,
+    tree: () => listBox.querySelectorAll('.treeRow').length,
+    showLeft,
   };
 }
 
-window.cadViewer = { show, close, get current() { return current; } };
+// ---------- Keyboard routing ----------
+// While the explorer is open it gets the keys (the app's own shortcuts wait), except while typing.
+function onKey(e) {
+  if (!V) return;
+  const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'range';
+  if (typing && e.key !== 'Escape') return;
+  if (typing && e.key === 'Escape') { e.target.blur(); e.stopPropagation(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  e.stopPropagation();
+  if (V.keys) {
+    // Arrow keys on a slider move the slider, not the camera.
+    if (e.target.type === 'range' && /^Arrow/.test(e.key)) return;
+    e.preventDefault();
+    V.keys(e);
+  } else if (e.key === 'Escape') close();
+}
+
+const KEYS = [
+  ['Drag', 'Spin'], ['Right-drag', 'Move sideways'], ['Scroll', 'Zoom'], ['Click a part', 'Select it (click again for its group)'],
+  ['Double-click', 'Zoom to the selection'], ['← → ↑ ↓', 'Spin'], ['+ / −', 'Zoom in / out'], ['F', 'Fit everything'], ['Z', 'Zoom to selection'],
+  ['0–6', 'Iso, front, back, left, right, top, bottom'], ['S / X / W', 'Solid / X-ray / wireframe'], ['C', 'Cut in half'], ['E', 'Pull apart'],
+  ['M', 'Measure'], ['H', 'Hide selection'], ['Shift+H', 'Show all'], ['Q', 'Isolate selection'], ['U', 'Upright'], ['P', 'Save picture'], ['Esc', 'Step back / close'],
+];
+function toggleKeys() {
+  if (!V) return;
+  if (V.keysPanel) { V.keysPanel.remove(); V.keysPanel = null; return; }
+  const p = make('div', null, 'keysPanel');
+  p.setAttribute('role', 'dialog');
+  p.setAttribute('aria-label', 'Keyboard controls');
+  p.append(make('h4', 'Keyboard controls', 'cadH'));
+  const grid = make('div', null, 'keys');
+  KEYS.forEach(([k, what]) => grid.append(make('kbd', k), make('span', what)));
+  p.append(grid, button('Close (K or Esc)', 'Close the keyboard list', toggleKeys, 'textBtn'));
+  V.stageWrap.append(p);
+  V.keysPanel = p;
+}
+function savePicture() { V?.savePicture?.(); }
+
+window.cadViewer = { show, close, get current() { return V; } };

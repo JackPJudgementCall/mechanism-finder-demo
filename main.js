@@ -571,6 +571,87 @@ ipcMain.handle('onshape:mass', async (_e, url) => {
   }
 });
 
+// Parts list (bill of materials): every unique part, how many, material, and weight. Assemblies only.
+ipcMain.handle('onshape:bom', async (_e, url) => {
+  if (!ONSHAPE.access || !ONSHAPE.secret) return { error: 'no-key' };
+  const ref = parseOnshape(url);
+  if (!ref) return { error: 'Not an Onshape document link.' };
+  try {
+    const el = await onshapeElement(ref);
+    if (el.type !== 'ASSEMBLY') return { rows: [], note: 'Parts lists come from assemblies; this is a part studio.' };
+    const key = `os-bom-${ref.did}-${ref.wvmid}-${el.eid}`;
+    let rows = readCache(key, 30 * ONE_DAY);
+    if (!rows) {
+      const bom = await (await onshapeGet(`/assemblies/d/${ref.did}/${ref.wvm}/${ref.wvmid}/e/${el.eid}/bom?indented=false`, 'application/json', 120000)).json();
+      // Columns are identified by id; look each one up by its name.
+      const col = Object.fromEntries((bom.headers || []).map(h => [h.name, h.id]));
+      const v = (r, name) => r.headerIdToValue?.[col[name]];
+      rows = (bom.rows || []).map(r => ({
+        item: String(v(r, 'Item') ?? ''),
+        qty: Number(v(r, 'Quantity')) || 1,
+        name: String(v(r, 'Name') ?? ''),
+        partNumber: String(v(r, 'Part number') ?? ''),
+        description: String(v(r, 'Description') ?? ''),
+        material: v(r, 'Material')?.displayName || '',
+        mass: String(v(r, 'Mass') ?? ''),
+        vendor: String(v(r, 'Vendor') ?? ''),
+      }));
+      writeCache(key, rows);
+    }
+    return { rows };
+  } catch (err) {
+    return { error: err.name === 'TimeoutError' ? 'Onshape took too long to make the parts list.' : err.message };
+  }
+});
+
+// Document info: its name, saved versions (history), and drawings.
+ipcMain.handle('onshape:doc', async (_e, url) => {
+  if (!ONSHAPE.access || !ONSHAPE.secret) return { error: 'no-key' };
+  const ref = parseOnshape(url);
+  if (!ref) return { error: 'Not an Onshape document link.' };
+  try {
+    const key = `os-doc-${ref.did}`;
+    let doc = readCache(key, ONE_DAY);
+    if (!doc) {
+      const info = await (await onshapeGet(`/documents/${ref.did}`, 'application/json', 30000)).json();
+      const versions = await (await onshapeGet(`/documents/d/${ref.did}/versions`, 'application/json', 30000)).json();
+      doc = {
+        name: info.name,
+        owner: info.owner?.name || '',
+        modified: info.modifiedAt,
+        versions: (versions || []).map(x => ({ id: x.id, name: x.name, date: x.createdAt, description: x.description || '' })),
+      };
+      writeCache(key, doc);
+    }
+    const els = readCache(`os-elements-${ref.did}-${ref.wvmid}`, Infinity) || [];
+    const drawings = els.filter(e => e.elementType === 'DRAWING' || /drawing/i.test(e.dataType || '')).map(e => ({ id: e.id, name: e.name }));
+    return { ...doc, drawings, viewing: ref.wvm === 'v' ? (doc.versions.find(x => x.id === ref.wvmid)?.name || 'a saved version') : 'the latest (main workspace)' };
+  } catch (err) {
+    return { error: err.message };
+  }
+});
+
+// Save a picture of the 3D view to Pictures\Mechanism Finder and show it in File Explorer.
+ipcMain.handle('save:image', (_e, dataUrl, name) => {
+  const m = String(dataUrl).match(/^data:image\/png;base64,(.+)$/);
+  if (!m) return { error: 'Not a picture.' };
+  const dir = path.join(app.getPath('pictures'), 'Mechanism Finder');
+  fs.mkdirSync(dir, { recursive: true });
+  const safe = String(name || 'cad').replace(/[^a-z0-9 _-]/gi, '').trim().slice(0, 60) || 'cad';
+  const file = path.join(dir, `${safe} ${new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-')}.png`);
+  fs.writeFileSync(file, Buffer.from(m[1], 'base64'));
+  shell.showItemInFolder(file);
+  return { file };
+});
+
+// Testing only (DEMO_SELFTEST): photograph the app window to a file, without bringing it to the front.
+ipcMain.handle('debug:capture', async (e, file) => {
+  if (!process.env.DEMO_SELFTEST || !/\.png$/i.test(String(file))) return { error: 'off' };
+  const img = await BrowserWindow.fromWebContents(e.sender).webContents.capturePage();
+  fs.writeFileSync(file, img.toPNG());
+  return { ok: true };
+});
+
 // Full 3D downloads run one at a time (each is big and slow).
 let modelQueue = Promise.resolve();
 ipcMain.handle('onshape:model', (_e, url) => {
@@ -712,12 +793,16 @@ function createWindow() {
     height: Math.min(900, height),
     minWidth: 900,
     minHeight: 600,
+    // DEMO_HIDDEN=1 (testing): run without ever showing the window, so it never pops up over your work.
+    show: !process.env.DEMO_HIDDEN,
+    paintWhenInitiallyHidden: true,
     backgroundColor: '#0f1115',
     title: 'Mechanism Finder — THROWAWAY DEMO',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
+      backgroundThrottling: !process.env.DEMO_HIDDEN, // keep drawing while hidden during tests
     },
   });
   win.setMenuBarVisibility(false);
@@ -727,7 +812,8 @@ function createWindow() {
     const lv = typeof level === 'number' ? level : e.level, msg = message ?? e.message;
     if (lv === 'error' || lv === 'warning' || lv >= 2) console.log(`[window ${lv}] ${msg} (${source ?? e.sourceId}:${line ?? e.lineNumber})`);
   });
-  win.maximize(); // always fit the screen, whatever its size or scaling
+  if (process.env.DEMO_HIDDEN) win.setSize(1600, 900);
+  else win.maximize(); // always fit the screen, whatever its size or scaling
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.loadFile(path.join(__dirname, 'src', 'index.html'));
 
@@ -766,6 +852,7 @@ function createWindow() {
       const ai = process.env.DEMO_SELFTEST_AI ? 'true' : 'false';
           const script = `(async () => {
         const wait = (ms) => new Promise(r => setTimeout(r, ms));
+        const SHOTS = ${JSON.stringify(process.env.DEMO_SHOTDIR || '')};
         const log = [];
         try {
           await wait(1500);
@@ -804,12 +891,36 @@ function createWindow() {
             for (let i = 0; i < 90 && !meshes; i++) { await wait(1000); meshes = Number(document.querySelector('.cadStage')?.dataset.meshes || 0); }
             log.push('3d meshes:' + meshes);
             if (meshes) {
-              const t = cadViewer.current.testMeasure();
-              log.push('measure ok:' + (Math.abs(t.measured - t.width) < 1e-6) + ' width:' + (t.width * 39.3701).toFixed(1) + 'in');
-              log.push('size: ' + (document.querySelector('.cadSide .cadValue')?.textContent || 'none'));
+              // CAD Explorer: exercise every tool, photograph the (hidden) window at key moments.
+              const T = cadViewer.current.test, shot = async (n) => { await wait(1600); if (SHOTS) await window.api.debugCapture(SHOTS + '\\\\cad-' + n + '.png'); };
+              log.push('parts:' + T.parts() + ' groups:' + T.subs().join('/'));
+              const s = T.size(); log.push('size:' + [s.x, s.y, s.z].map(v => (v * 39.3701).toFixed(1)).join('x') + 'in');
+              await shot('1-iso');
+              const t = T.measure(); log.push('measure ok:' + (Math.abs(t.measured - t.width) < 1e-6));
+              log.push('tree rows:' + T.tree());
+              let bomRows = 0;
+              for (let i = 0; i < 30 && !bomRows; i++) { await wait(500); bomRows = cadViewer.current.bom?.rows?.length || 0; }
+              log.push('bom rows:' + bomRows);
+              T.showLeft('bom'); await wait(300); log.push('bom list items:' + document.querySelectorAll('.bomRow').length);
+              const firstPart = cadViewer.current.bom?.rows?.find(r => /1678-24-P/.test(r.name))?.name;
+              if (firstPart) { T.findPart(firstPart); log.push('found part: ' + (document.querySelector('.cadSide .cadValue.small')?.textContent || 'none')); }
+              await shot('2-bom-selected');
+              T.showLeft('tree');
+              T.setMode('xray'); await shot('3-xray');
+              T.setMode('shaded'); T.setSection(true); await shot('4-section'); T.setSection(false);
+              T.setExplode(0.6); await shot('5-explode'); T.setExplode(0);
+              const intake = T.subs().find(n => /Intake/i.test(n));
+              const before = T.visibleParts();
+              T.select(null);
+              const node = cadViewer.current.test.meshes.map(T.partOf).find(p => { let o = p; while (o && !/Intake/.test(o.name)) o = o.parent; return !!o; });
+              let sub = node; while (sub && sub.parent && !/Intake/.test(sub.name)) sub = sub.parent;
+              T.isolate(sub); await shot('6-isolate'); log.push('isolate ' + intake + ': ' + before + ' -> ' + T.visibleParts() + ' parts');
+              T.showAll(); log.push('show all -> ' + T.visibleParts());
+              T.view('front'); await shot('7-front');
               let wt = '';
               for (let i = 0; i < 60 && !/lb|No materials|error|took/i.test(wt); i++) { await wait(1000); wt = document.querySelectorAll('.cadSide .cadFact')[1]?.textContent || ''; }
-              log.push('weight: ' + wt.replace("Weight (from the CAD's materials)", '').slice(0, 60));
+              log.push('weight: ' + wt.replace("Weight (from the CAD's materials)", '').slice(0, 40));
+              log.push('doc: ' + (document.querySelector('.cadTitle .hint')?.textContent || 'none').slice(0, 80));
             }
             cadViewer.close();
           } else log.push('3d viewer missing');
