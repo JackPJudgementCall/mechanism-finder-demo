@@ -327,6 +327,18 @@ function mount(me, scene3d) {
   // faded colors), with thin outlines so shapes stay readable. Selected parts stay solid.
   const ghost = new THREE.MeshStandardMaterial({ color: 0x8a97ad, transparent: true, opacity: 0.1, depthWrite: false, roughness: 1, metalness: 0 });
   const edgeMat = new THREE.LineBasicMaterial({ color: 0x33415c, transparent: true, opacity: 0.35, depthWrite: false });
+  // Wireframe: only each part's real edges, crisp and dark, like a technical drawing. Surfaces are
+  // filled with the background color so edges behind them are hidden ("hidden edges removed");
+  // "Show hidden edges" makes the fill invisible so every edge shows.
+  const ink = getComputedStyle(document.documentElement).getPropertyValue('--text').trim() || '#1b2230';
+  const wireEdge = new THREE.LineBasicMaterial({ color: new THREE.Color(ink) });
+  const wireFill = new THREE.MeshBasicMaterial({ color: new THREE.Color(bg), polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+  let showHiddenEdges = false;
+  function setHiddenEdges(on) {
+    showHiddenEdges = on;
+    wireFill.transparent = on; wireFill.opacity = on ? 0 : 1; wireFill.depthWrite = !on;
+    wireFill.needsUpdate = true;
+  }
   let edgesReady = null; // a promise while the outlines are being made
   const edgeLines = [];
   function ensureEdges() {
@@ -334,16 +346,16 @@ function mount(me, scene3d) {
       edgesReady = (async () => {
         for (let i = 0; i < meshes.length; i++) {
           const m = meshes[i];
-          const line = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 35), edgeMat); // only sharp edges
-          line.visible = mode === 'xray';
+          const line = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 35), mode === 'wire' ? wireEdge : edgeMat); // only sharp edges
+          line.visible = mode !== 'shaded' && !selectedMeshes.has(m);
           m.add(line); // child of the part: follows hide/show and "pull apart"
           edgeLines.push(line);
           if (i % 40 === 39) {
-            if (mode === 'xray') say(`Adding outlines… ${Math.round(((i + 1) / meshes.length) * 100)}% (X-ray already works; outlines fill in as they're ready)`);
+            if (mode !== 'shaded') say(`Adding outlines… ${Math.round(((i + 1) / meshes.length) * 100)}% (they fill in as they're ready)`);
             await new Promise(r => setTimeout(r, 0)); // let the app stay responsive between batches
           }
         }
-        if (mode === 'xray') { applyLook(); say('X-ray outlines ready.'); }
+        if (mode !== 'shaded') { applyLook(); say('Outlines ready.'); }
       })();
     }
     return edgesReady;
@@ -355,15 +367,18 @@ function mount(me, scene3d) {
   const selectedMeshes = new Set();
   const origSide = new Map(); // each material's own side setting, restored when the cut is removed
   function applyLook() {
-    const used = new Set([glow, ghost, edgeMat]);
+    const used = new Set([glow, ghost, edgeMat, wireEdge, wireFill]);
     for (const m of meshes) {
       const base = original.get(m);
-      let mat = selectedMeshes.has(m) ? glow : mode === 'shaded' ? base : mode === 'xray' ? ghost : variant(base).wire;
+      let mat = selectedMeshes.has(m) ? glow : mode === 'shaded' ? base : mode === 'xray' ? ghost : wireFill;
       m.material = mat;
-      m.renderOrder = selectedMeshes.has(m) ? 2 : 0; // selected parts draw after the ghosts, so they stay crisp
+      m.renderOrder = selectedMeshes.has(m) ? 2 : 0; // selected parts draw after the others, so they stay crisp
       used.add(mat);
     }
-    for (const l of edgeLines) l.visible = mode === 'xray' && !selectedMeshes.has(l.parent);
+    for (const l of edgeLines) {
+      l.material = mode === 'wire' ? wireEdge : edgeMat;
+      l.visible = mode !== 'shaded' && !selectedMeshes.has(l.parent);
+    }
     for (const mat of used) {
       if (!origSide.has(mat)) origSide.set(mat, mat.side);
       mat.clippingPlanes = sectionOn ? [clip] : null;
@@ -597,15 +612,25 @@ function mount(me, scene3d) {
   xrayExtras.append(make('span', 'see-through', 'hint small'), xraySlider);
   xrayExtras.hidden = true;
   setXrayStrength(0.6);
+  const hiddenBtn = button('Show hidden edges', 'Also show edges on the far side of parts (wireframe)', () => {
+    setHiddenEdges(!showHiddenEdges);
+    hiddenBtn.classList.toggle('on', showHiddenEdges);
+    hiddenBtn.setAttribute('aria-pressed', String(showHiddenEdges));
+    say(showHiddenEdges ? 'Showing every edge, including ones behind other parts.' : 'Hiding edges that are behind other parts.');
+  }, 'toolBtn small');
+  const wireExtras = make('span', null, 'tbExtras');
+  wireExtras.append(hiddenBtn);
+  wireExtras.hidden = true;
   async function setMode(m) {
     mode = m;
     xrayExtras.hidden = m !== 'xray';
+    wireExtras.hidden = m !== 'wire';
     applyLook();
     toolbarState();
-    if (m === 'xray') {
-      ensureEdges(); // usually already running in the background; X-ray works right away either way
-      say(me.selected ? 'X-ray view: the selected part stays solid so you can find it inside. Drag "see-through" to adjust.' : 'X-ray view: click any part to make it stand out solid. Drag "see-through" to adjust.');
-    } else say({ shaded: 'Solid view.', wire: 'Wireframe view.' }[m]);
+    if (m !== 'shaded') ensureEdges(); // usually already made in the background
+    if (m === 'xray') say(me.selected ? 'X-ray view: the selected part stays solid so you can find it inside. Drag "see-through" to adjust.' : 'X-ray view: click any part to make it stand out solid. Drag "see-through" to adjust.');
+    else if (m === 'wire') say('Wireframe view: just the edges of each part, like a technical drawing. "Show hidden edges" shows the ones behind too.');
+    else say('Solid view.');
   }
 
   const cutBtn = button('✂ Cut in half', 'Cut the model open to see inside (C)', () => setSection(!sectionOn));
@@ -633,7 +658,7 @@ function mount(me, scene3d) {
 
   bar.append(
     group('View', viewSel, fitBtn, uprightBtn),
-    group('Look', modeBtns.shaded, modeBtns.xray, modeBtns.wire, xrayExtras),
+    group('Look', modeBtns.shaded, modeBtns.xray, modeBtns.wire, xrayExtras, wireExtras),
     group('Inside', cutBtn, cutExtras),
     group('Pull apart', explodeSlider),
     group('Tools', selectBtn, measureBtn, showAllBtn));
