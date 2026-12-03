@@ -562,9 +562,11 @@ ipcMain.handle('onshape:mass', async (_e, url) => {
     }
     const body = mp.bodies?.['-all-'] || mp; // part studios nest the total under "-all-"
     const kg = Array.isArray(body.mass) ? body.mass[0] : null;
+    const c = Array.isArray(body.centroid) && body.centroid.length >= 3 ? body.centroid.slice(0, 3) : null;
     return {
       kg: kg && kg > 0 ? kg : null,
       missing: body.massMissingCount ?? mp.massMissingCount ?? 0,
+      centroid: kg && kg > 0 ? c : null, // center of gravity, meters, in Onshape's coordinates
     };
   } catch (err) {
     return { error: err.name === 'TimeoutError' ? 'Onshape took too long to calculate the weight.' : err.message };
@@ -911,6 +913,12 @@ function createWindow() {
               T.showLeft('tree');
               const tx = performance.now(); T.setMode('xray'); log.push('xray on in ' + Math.round(performance.now() - tx) + 'ms'); await T.edges(); log.push('outlines ready ' + Math.round((performance.now() - tx) / 1000) + 's after X-ray (background start at load)'); await shot('3-xray');
               T.setMode('wire'); await T.edges(); await shot('3b-wire'); await shot('3c-wire');
+              T.setMode('material'); await wait(400);
+              log.push('materials: ' + [...document.querySelectorAll('.legendRow')].map(r => r.textContent).join(', '));
+              log.push('group weights: ' + [...document.querySelectorAll('.weightRow')].map(r => r.textContent).join(', '));
+              log.push('cg: ' + ([...document.querySelectorAll('.cadSide .cadFact')].find(f => /Center of gravity/.test(f.textContent))?.querySelector('.cadValue')?.textContent || 'none'));
+              await shot('3d-material'); await shot('3e-material');
+              T.setMode('shaded');
               T.setMode('shaded'); T.setSection(true); await shot('4-section'); T.setSection(false);
               T.setExplode(0.6); await shot('5-explode'); T.setExplode(0);
               const intake = T.subs().find(n => /Intake/i.test(n));

@@ -118,6 +118,8 @@ async function show(url, title) {
   // Weight (Onshape mass properties)
   window.api.onshapeMass(url).then(r => {
     if (!alive()) return;
+    me.mass = r;
+    me.onMass?.(); // the 3D view adds the center-of-gravity marker if it's already loaded
     const v = weightRow.lastChild;
     v.classList.remove('loading');
     if (r.error === 'no-key') { weightRow.remove(); return; }
@@ -209,7 +211,7 @@ async function load3d(me) {
   new GLTFLoader().parse(r.gltf, '', (gltf) => { if (V === me) mount(me, gltf.scene); },
     (err) => { me.status.textContent = `Couldn't read the 3D model (${err.message || err}).`; });
   // The parts list loads alongside (it's quick).
-  window.api.onshapeBom(me.url).then(b => { if (V === me) { me.bom = b; if (me.renderBom) me.renderBom(); } });
+  window.api.onshapeBom(me.url).then(b => { if (V === me) { me.bom = b; me.renderBom?.(); me.onBom?.(); } });
 }
 
 // ---------- The 3D scene and every tool ----------
@@ -347,7 +349,7 @@ function mount(me, scene3d) {
         for (let i = 0; i < meshes.length; i++) {
           const m = meshes[i];
           const line = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 35), mode === 'wire' ? wireEdge : edgeMat); // only sharp edges
-          line.visible = mode !== 'shaded' && !selectedMeshes.has(m);
+          line.visible = (mode === 'xray' || mode === 'wire') && !selectedMeshes.has(m);
           m.add(line); // child of the part: follows hide/show and "pull apart"
           edgeLines.push(line);
           if (i % 40 === 39) {
@@ -370,14 +372,14 @@ function mount(me, scene3d) {
     const used = new Set([glow, ghost, edgeMat, wireEdge, wireFill]);
     for (const m of meshes) {
       const base = original.get(m);
-      let mat = selectedMeshes.has(m) ? glow : mode === 'shaded' ? base : mode === 'xray' ? ghost : wireFill;
+      let mat = selectedMeshes.has(m) ? glow : mode === 'shaded' ? base : mode === 'xray' ? ghost : mode === 'material' ? classMat(materialClass(partOf(m))) : wireFill;
       m.material = mat;
       m.renderOrder = selectedMeshes.has(m) ? 2 : 0; // selected parts draw after the others, so they stay crisp
       used.add(mat);
     }
     for (const l of edgeLines) {
       l.material = mode === 'wire' ? wireEdge : edgeMat;
-      l.visible = mode !== 'shaded' && !selectedMeshes.has(l.parent);
+      l.visible = (mode === 'xray' || mode === 'wire') && !selectedMeshes.has(l.parent);
     }
     for (const mat of used) {
       if (!origSide.has(mat)) origSide.set(mat, mat.side);
@@ -438,6 +440,11 @@ function mount(me, scene3d) {
     add('Size', size3(s));
     add('', size3mm(s));
     if (!isPart) add('Parts inside', String(count));
+    if (!isPart && me.bom?.rows?.length) {
+      const w = (group || [node]).reduce((acc, n) => { const g = groupWeight(n); return { lb: acc.lb + g.lb, missing: acc.missing + g.missing }; }, { lb: 0, missing: 0 });
+      add('Weight', `${w.lb.toFixed(1)} lb${w.missing ? ` (+${w.missing} parts with no weight set)` : ''}`);
+    }
+    if (isPart && mode === 'material') add('Made of', materialClass(node));
     if (group) add('Copies', String(group.length));
     if (row) {
       add('On the robot', `${row.qty} ${row.qty === 1 ? 'copy' : 'copies'}`);
@@ -500,6 +507,7 @@ function mount(me, scene3d) {
     holder.rotation.x = v ? -Math.PI / 2 : 0;
     recenter();
     updateClip();
+    placeCG();
     fit(modelBox, VIEWS.iso[1]);
     say(v ? 'Standing upright (Onshape\'s up direction).' : 'Showing as exported (if the model looked tipped over, this may fix it).');
   }
@@ -585,6 +593,125 @@ function mount(me, scene3d) {
   });
   renderer.domElement.addEventListener('dblclick', () => { if (me.selected) fit(new THREE.Box3().setFromObject(me.selected)); });
 
+  // ---------- Weight by group (from the parts list's "weight each") ----------
+  const partLb = (p) => massLb(bomRow(nm(p))?.mass || '');
+  function groupWeight(node) {
+    let lb = 0, missing = 0;
+    for (const p of new Set(meshesUnder(node).map(partOf))) {
+      const w = partLb(p);
+      if (w == null) missing++; else lb += w;
+    }
+    return { lb, missing };
+  }
+  const weightsCard = make('section', null, 'cadCard');
+  weightsCard.hidden = true;
+  function renderGroupWeights() {
+    if (!me.bom?.rows?.length || !subassemblies.length) return;
+    const rows = subassemblies.map(s => ({ s, ...groupWeight(s) })).sort((a, b) => b.lb - a.lb);
+    const max = Math.max(...rows.map(r => r.lb)) || 1;
+    weightsCard.hidden = false;
+    weightsCard.replaceChildren(make('h4', 'Weight by group', 'cadH'));
+    for (const r of rows) {
+      const row = button('', `Select ${nm(r.s)} (${r.lb.toFixed(1)} lb)`, () => { select(r.s); fit(new THREE.Box3().setFromObject(r.s)); }, 'weightRow');
+      const barEl = make('span', null, 'wBar');
+      const fill = make('span', null, 'wFill');
+      fill.style.width = `${(r.lb / max) * 100}%`;
+      barEl.append(fill);
+      row.append(make('span', nm(r.s), 'wName'), barEl, make('span', `${r.lb.toFixed(1)} lb`, 'wNum'));
+      weightsCard.append(row);
+    }
+    const missing = rows.reduce((a, r) => a + r.missing, 0);
+    weightsCard.append(make('span', `From the parts list's weights.${missing ? ` ${missing} parts have no weight set, so groups are really a bit heavier.` : ''}`, 'hint small'));
+  }
+
+  // ---------- Center of gravity (from Onshape's mass properties) ----------
+  const cgMat = new THREE.MeshBasicMaterial({ color: 0xf27a1a, depthTest: false, transparent: true });
+  const cgLineMat = new THREE.LineDashedMaterial({ color: 0xf27a1a, dashSize: dim * 0.015, gapSize: dim * 0.01, depthTest: false });
+  const cg = new THREE.Group();
+  cg.renderOrder = 20;
+  scene.add(cg);
+  let cgOn = true;
+  const cgRow = make('div', null, 'cadFact');
+  cgRow.hidden = true;
+  function placeCG() {
+    cg.clear();
+    const c = me.mass?.centroid;
+    if (!c) { cgBtn.disabled = true; cgRow.hidden = true; return; }
+    cgBtn.disabled = false;
+    holder.updateMatrixWorld(true);
+    const p = scene3d.localToWorld(new THREE.Vector3(c[0], c[1], c[2]));
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(dim * 0.018, 24, 16), cgMat);
+    ball.position.copy(p);
+    ball.renderOrder = 20;
+    const floor = new THREE.Vector3(p.x, modelBox.min.y, p.z);
+    const drop = new THREE.Line(new THREE.BufferGeometry().setFromPoints([p, floor]), cgLineMat);
+    drop.computeLineDistances();
+    drop.renderOrder = 20;
+    cg.add(ball, drop);
+    cg.visible = cgOn;
+    const height = p.y - modelBox.min.y;
+    cgRow.hidden = false;
+    cgRow.replaceChildren(make('span', 'Center of gravity', 'cadLabel'),
+      make('span', `${(height * IN_PER_M).toFixed(1)} in up`, 'cadValue'),
+      make('span', `Above the lowest point of the model${upright ? '' : ' (if the model isn\'t upright, this isn\'t its height)'}. Lower is harder to tip over. The orange ball shows where it is.`, 'hint small'));
+  }
+  const cgBtn = button('⊕ Center of gravity', 'Show or hide the center of gravity (G)', () => {
+    cgOn = !cgOn; cg.visible = cgOn; toolbarState();
+    say(cgOn ? 'Center of gravity shown: the orange ball, with a dashed line to the floor.' : 'Center of gravity hidden.');
+  });
+  cgBtn.disabled = true;
+
+  // ---------- Color by material (from the parts list) ----------
+  const MATERIALS = [
+    ['Aluminum', /alum|6061|7075|5052|6063|\bal\b/i, 0xa9bccf],
+    ['Steel', /steel|4140|1018|1045|stainless|\bss\b/i, 0x4b5563],
+    ['Polycarbonate', /polycarb|lexan|makrolon|\bpc\b/i, 0x7dd3fc],
+    ['Plastic (nylon, Delrin, 3D print…)', /nylon|delrin|acetal|pom|pla\b|abs\b|petg|uhmw|hdpe|plastic|onyx|resin|polyprop|asa\b/i, 0xfbbf24],
+    ['Rubber / urethane', /rubber|urethane|neoprene|silicone|tpu|elastomer/i, 0x374151],
+    ['Carbon fiber', /carbon/i, 0x111827],
+    ['Wood', /wood|ply|birch|mdf/i, 0xc08552],
+    ['Brass / copper / bronze', /brass|copper|bronze/i, 0xd4a017],
+  ];
+  const classCache = new Map();
+  function materialClass(p) {
+    if (!classCache.has(p)) {
+      const m = bomRow(nm(p))?.material || '';
+      classCache.set(p, !m ? 'No material set' : (MATERIALS.find(([, re]) => re.test(m))?.[0] || 'Other'));
+    }
+    return classCache.get(p);
+  }
+  const classColor = (c) => MATERIALS.find(([n]) => n === c)?.[2] ?? (c === 'Other' ? 0xa78bfa : 0xf3f4f6);
+  const classMats = new Map();
+  const classMat = (c) => {
+    if (!classMats.has(c)) classMats.set(c, new THREE.MeshStandardMaterial({ color: classColor(c), roughness: 0.6, metalness: 0.1 }));
+    return classMats.get(c);
+  };
+  const legendCard = make('section', null, 'cadCard');
+  legendCard.hidden = true;
+  function renderLegend() {
+    legendCard.hidden = mode !== 'material';
+    if (legendCard.hidden) return;
+    legendCard.replaceChildren(make('h4', 'Materials', 'cadH'));
+    if (!me.bom?.rows?.length) { legendCard.append(make('p', 'Loading the parts list, which says what each part is made of…', 'hint loading')); return; }
+    const groups = new Map();
+    for (const p of parts) { const c = materialClass(p); (groups.get(c) || groups.set(c, []).get(c)).push(p); }
+    for (const [c, ps] of [...groups].sort((a, b) => b[1].length - a[1].length)) {
+      const row = button('', `Select every ${c} part (${ps.length})`, () => {
+        select(ps[0], ps);
+        const b = new THREE.Box3(); ps.forEach(p => b.expandByObject(p)); fit(b);
+        say(`Selected all ${ps.length} ${c} parts.`);
+      }, 'legendRow');
+      const sw = make('span', null, 'swatch');
+      sw.style.background = `#${new THREE.Color(classColor(c)).getHexString()}`;
+      row.append(sw, make('span', c, 'wName'), make('span', String(ps.length), 'wNum'));
+      legendCard.append(row);
+    }
+    legendCard.append(make('span', 'Click a material to select every part made of it.', 'hint small'));
+  }
+
+  me.onBom = () => { classCache.clear(); renderGroupWeights(); renderLegend(); if (mode === 'material') applyLook(); renderSelected(); };
+  me.onMass = () => placeCG();
+
   // ---------- Toolbar ----------
   const bar = make('div', null, 'cadToolbar');
   bar.setAttribute('role', 'toolbar');
@@ -603,6 +730,7 @@ function mount(me, scene3d) {
     shaded: button('◼ Solid', 'Solid view (S)', () => setMode('shaded')),
     xray: button('◻ X-ray', 'See-through view: shows hidden parts inside (X)', () => setMode('xray')),
     wire: button('▦ Wireframe', 'Wireframe view: just the edges of each shape (W)', () => setMode('wire')),
+    material: button('🎨 By material', 'Color every part by what it\'s made of (B)', () => setMode('material')),
   };
   const xraySlider = Object.assign(document.createElement('input'), { type: 'range', min: 0, max: 100, value: 60 });
   xraySlider.setAttribute('aria-label', 'How see-through X-ray is');
@@ -627,8 +755,10 @@ function mount(me, scene3d) {
     wireExtras.hidden = m !== 'wire';
     applyLook();
     toolbarState();
-    if (m !== 'shaded') ensureEdges(); // usually already made in the background
-    if (m === 'xray') say(me.selected ? 'X-ray view: the selected part stays solid so you can find it inside. Drag "see-through" to adjust.' : 'X-ray view: click any part to make it stand out solid. Drag "see-through" to adjust.');
+    renderLegend();
+    if (m === 'xray' || m === 'wire') ensureEdges(); // usually already made in the background
+    if (m === 'material') say('Colored by material. The key on the right shows what each color means; click one to select those parts.');
+    else if (m === 'xray') say(me.selected ? 'X-ray view: the selected part stays solid so you can find it inside. Drag "see-through" to adjust.' : 'X-ray view: click any part to make it stand out solid. Drag "see-through" to adjust.');
     else if (m === 'wire') say('Wireframe view: just the edges of each part, like a technical drawing. "Show hidden edges" shows the ones behind too.');
     else say('Solid view.');
   }
@@ -658,10 +788,10 @@ function mount(me, scene3d) {
 
   bar.append(
     group('View', viewSel, fitBtn, uprightBtn),
-    group('Look', modeBtns.shaded, modeBtns.xray, modeBtns.wire, xrayExtras, wireExtras),
+    group('Look', modeBtns.shaded, modeBtns.xray, modeBtns.wire, modeBtns.material, xrayExtras, wireExtras),
     group('Inside', cutBtn, cutExtras),
     group('Pull apart', explodeSlider),
-    group('Tools', selectBtn, measureBtn, showAllBtn));
+    group('Tools', selectBtn, measureBtn, cgBtn, showAllBtn));
   me.stageWrap.append(bar);
   cutExtras.hidden = true;
   function toolbarState() {
@@ -670,6 +800,7 @@ function mount(me, scene3d) {
     selectBtn.classList.toggle('on', me.tool === 'select');
     measureBtn.classList.toggle('on', me.tool === 'measure'); measureBtn.setAttribute('aria-pressed', String(me.tool === 'measure'));
     uprightBtn.classList.toggle('on', upright);
+    cgBtn.classList.toggle('on', cgOn && !cgBtn.disabled); cgBtn.setAttribute('aria-pressed', String(cgOn));
   }
 
   // ---------- Left panel: parts tree and parts list ----------
@@ -792,7 +923,10 @@ function mount(me, scene3d) {
   const chips = make('div', null, 'chips');
   subassemblies.forEach(s => chips.append(button(nm(s), `Select the ${nm(s)} group`, () => { select(s); fit(new THREE.Box3().setFromObject(s)); }, 'chip')));
   counts.append(chips);
-  me.overview.append(counts);
+  me.overview.append(counts, cgRow);
+  me.overview.after(legendCard, weightsCard);
+  if (me.mass) placeCG();      // weight came back before the 3D model finished
+  if (me.bom) me.onBom();      // parts list came back first
 
   // ---------- Keyboard (accessible from anywhere in the explorer) ----------
   const orbit = (dTheta, dPhi) => {
@@ -828,6 +962,8 @@ function mount(me, scene3d) {
       case 's': return setMode('shaded');
       case 'x': return setMode(mode === 'xray' ? 'shaded' : 'xray');
       case 'w': return setMode(mode === 'wire' ? 'shaded' : 'wire');
+      case 'b': return setMode(mode === 'material' ? 'shaded' : 'material');
+      case 'g': return cgBtn.disabled ? say('No center of gravity: this CAD has no materials set.') : cgBtn.click();
       case 'c': return setSection(!sectionOn);
       case 'e': { const v = explodeAmount > 0 ? 0 : 0.6; explodeSlider.value = String(v * 100); setExplode(v); return say(v ? 'Pulled apart. Drag the "Pull apart" slider to adjust.' : 'Put back together.'); }
       case 'm': return setTool(me.tool === 'measure' ? 'select' : 'measure');
@@ -927,7 +1063,7 @@ function onKey(e) {
 const KEYS = [
   ['Drag', 'Spin'], ['Right-drag', 'Move sideways'], ['Scroll', 'Zoom'], ['Click a part', 'Select it (click again for its group)'],
   ['Double-click', 'Zoom to the selection'], ['← → ↑ ↓', 'Spin'], ['+ / −', 'Zoom in / out'], ['F', 'Fit everything'], ['Z', 'Zoom to selection'],
-  ['0–6', 'Iso, front, back, left, right, top, bottom'], ['S / X / W', 'Solid / X-ray / wireframe'], ['C', 'Cut in half'], ['E', 'Pull apart'],
+  ['0–6', 'Iso, front, back, left, right, top, bottom'], ['S / X / W', 'Solid / X-ray / wireframe'], ['B', 'Color by material'], ['G', 'Center of gravity'], ['C', 'Cut in half'], ['E', 'Pull apart'],
   ['M', 'Measure'], ['H', 'Hide selection'], ['Shift+H', 'Show all'], ['Q', 'Isolate selection'], ['U', 'Upright'], ['P', 'Save picture'], ['Esc', 'Step back / close'],
 ];
 function toggleKeys() {

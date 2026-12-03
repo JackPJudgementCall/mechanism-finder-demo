@@ -271,6 +271,14 @@ details summary:hover { color: var(--text); }
 .factGrid { display: grid; grid-template-columns: 92px 1fr; gap: 4px 10px; font-size: 13px; overflow-wrap: anywhere; }
 .linkRow { background: none; border: none; text-align: left; color: var(--link); font-weight: 600; padding: 4px 0; }
 .cadStatus { min-height: 20px; }
+.weightRow, .legendRow { display: grid; grid-template-columns: minmax(0, 1fr) 70px 54px; align-items: center; gap: 8px; width: 100%; background: none; border: none; text-align: left; padding: 5px 4px; border-radius: 8px; font-size: 12.5px; }
+.legendRow { grid-template-columns: 16px minmax(0, 1fr) 40px; }
+.weightRow:hover, .legendRow:hover { background: var(--surface-2); }
+.wName { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wBar { height: 8px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); overflow: hidden; }
+.wFill { display: block; height: 100%; background: linear-gradient(90deg, var(--accent-2), var(--accent)); }
+.wNum { text-align: right; font-weight: 700; font-family: var(--display); }
+.swatch { width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--border-strong); }
 .keysPanel { position: absolute; right: 16px; top: 70px; width: 360px; max-height: calc(100% - 120px); overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; gap: 10px; animation: rise .15s ease; }
 .keysPanel .keys { grid-template-columns: 104px 1fr; gap: 7px 12px; font-size: 13px; }
 .keysPanel .textBtn { align-self: flex-start; }
