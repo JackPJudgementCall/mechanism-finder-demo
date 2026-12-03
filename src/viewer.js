@@ -314,8 +314,8 @@ function mount(me, scene3d) {
   let mode = 'shaded'; // shaded | xray | wire
   let sectionOn = false;
   const derived = new Map(); // original material → { xray, wire }
-  // Selected parts glow hot pink: a color robots almost never use, so it stands out against any CAD.
-  const glow = new THREE.MeshStandardMaterial({ color: 0xff2d95, emissive: 0xff2d95, emissiveIntensity: 0.45, roughness: 0.5 });
+  // Selected parts turn dark blue (Jack's pick), with a slight glow so they still stand out from blue robot parts.
+  const glow = new THREE.MeshStandardMaterial({ color: 0x1e3a8a, emissive: 0x1d4ed8, emissiveIntensity: 0.55, roughness: 0.4 });
   function variant(mat) {
     if (!derived.has(mat)) {
       const xray = mat.clone(); xray.transparent = true; xray.opacity = 0.14; xray.depthWrite = false;
@@ -386,7 +386,7 @@ function mount(me, scene3d) {
     const path = [];
     for (let o = node.parent; o && o !== root && o !== holder; o = o.parent) if (o.name) path.unshift(nm(o));
     const count = new Set([...(group || [node])].flatMap(n => meshesUnder(n).map(partOf))).size;
-    box.replaceChildren(make('h4', isPart ? 'Selected part (glowing pink)' : 'Selected group (glowing pink)', 'cadH'), make('div', nm(node), 'cadValue small'));
+    box.replaceChildren(make('h4', isPart ? 'Selected part (dark blue)' : 'Selected group (dark blue)', 'cadH'), make('div', nm(node), 'cadValue small'));
     if (path.length) box.append(make('div', `in ${path.join(' › ')}`, 'hint small'));
     const facts = make('div', null, 'factGrid');
     const add = (k, v) => { if (v) facts.append(make('span', k, 'hint'), make('span', v)); };
