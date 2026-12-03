@@ -142,7 +142,34 @@ function pageHeader(title, lede) {
   return h;
 }
 
-// A picture card: image on top, caption under it, click opens the link in your browser.
+// A picture, shown large inside the app. Its source (like the Chief Delphi post) opens only if asked.
+function showPicture(img, caption, sourceUrl) {
+  document.querySelector('.lightbox')?.remove();
+  const overlay = el('div', null, 'lightbox');
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-label', `Picture: ${caption}`);
+  const box = el('div', null, 'lightboxBox');
+  const pic = document.createElement('img');
+  pic.src = img;
+  pic.alt = caption;
+  const bar = el('div', null, 'lightboxBar');
+  const where = /chiefdelphi/.test(sourceUrl) ? 'the Chief Delphi post' : /imgur/.test(sourceUrl) ? 'the full photo' : 'its source';
+  const src = el('button', `Open ${where} ↗`, 'textBtn');
+  src.addEventListener('click', () => open(sourceUrl));
+  const closeBtn = el('button', 'Close (Esc)', 'primary');
+  const done = () => { overlay.remove(); document.removeEventListener('keydown', onEsc, true); };
+  const onEsc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); done(); } };
+  closeBtn.addEventListener('click', done);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) done(); });
+  document.addEventListener('keydown', onEsc, true);
+  bar.append(el('span', caption, 'lightboxCap'), src, closeBtn);
+  box.append(pic, bar);
+  overlay.append(box);
+  document.body.append(overlay);
+  closeBtn.focus();
+}
+
+// A picture card: image on top, caption under it. Click: CAD → explorer, picture → large view, else browser.
 function mediaCard(img, caption, url, buttonText, sub) {
   const card = el('button', null, 'mcard');
   if (img) {
@@ -158,9 +185,11 @@ function mediaCard(img, caption, url, buttonText, sub) {
   if (sub) body.append(el('span', sub, 'msub'));
   if (buttonText) body.append(el('span', buttonText, 'mbtn'));
   card.append(body);
-  // Onshape CAD opens in the built-in 3D viewer (src/viewer.js); everything else in the browser.
+  // Onshape CAD opens in the built-in CAD Explorer (src/viewer.js); pictures open large, inside the app
+  // (with a button to their source); only videos and other links go to the browser.
   card.addEventListener('click', () => {
     if (window.cadViewer && /cad\.onshape\.com\/documents\//.test(url)) window.cadViewer.show(url, caption);
+    else if (img && !/youtu/.test(url)) showPicture(img, caption, url);
     else open(url);
   });
   return card;
