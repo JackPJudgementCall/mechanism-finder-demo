@@ -504,10 +504,19 @@ async function onshapeGet(apiPath, accept, timeoutMs) {
     headers: { Authorization: onshapeAuth(), Accept: accept },
     signal: AbortSignal.timeout(timeoutMs),
   });
-  if (res.status === 401 || res.status === 403) throw new Error('Onshape refused the key (it may have expired). Make a new one at dev-portal.onshape.com.');
-  if (res.status === 404) throw new Error('That Onshape model is private or was deleted.');
-  if (!res.ok) throw new Error(`Onshape said ${res.status}`);
-  return res;
+  if (res.ok) return res;
+  // Explain what actually went wrong, using Onshape's own message when it sends one.
+  let detail = '';
+  try { detail = String((await res.json()).message || '').trim(); } catch { /* no message */ }
+  const err = new Error(
+    res.status === 401 ? 'Onshape didn\'t accept the API key (it may have expired). Make a new one at dev-portal.onshape.com.'
+    : res.status === 403 ? 'The owner of this model doesn\'t allow this through Onshape\'s API (it may still open in Onshape).'
+    : res.status === 404 ? 'That Onshape model is private or was deleted.'
+    : res.status === 400 ? `Onshape couldn't do that for this model${detail ? `: ${detail}` : ''}.`
+    : res.status === 429 ? 'Too many requests to Onshape right now. Wait a minute and try again.'
+    : `Onshape had a problem (${res.status})${detail ? `: ${detail}` : ''}.`);
+  err.status = res.status;
+  throw err;
 }
 
 // Which tab of the document to show, and whether it's an assembly or a part studio.
@@ -569,6 +578,8 @@ ipcMain.handle('onshape:mass', async (_e, url) => {
       centroid: kg && kg > 0 ? c : null, // center of gravity, meters, in Onshape's coordinates
     };
   } catch (err) {
+    // Weight is a bonus: when Onshape won't calculate it for this model, say so plainly.
+    if (err.status === 403 || err.status === 400) return { error: 'Weight isn\'t available for this model (its owner or setup doesn\'t allow Onshape to calculate it).' };
     return { error: err.name === 'TimeoutError' ? 'Onshape took too long to calculate the weight.' : err.message };
   }
 });
