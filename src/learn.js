@@ -16,6 +16,18 @@ const LESSONS = [
     quiz: ['Why can\'t renderer.js just download Chief Delphi pages itself?', 'For security: the screen isn\'t allowed to touch the internet or files directly. It has to ask main.js through the short list of requests in preload.js.'],
   },
   {
+    title: 'How the screens get drawn',
+    text: [
+      'index.html is only a skeleton: a top bar, a sidebar, and an empty box for each tab (Mechanisms, Robot builder, Team, and so on). JavaScript fills the boxes in. Clicking a tab runs showView(), which hides every box except the one you picked.',
+      'The cards are not written by hand. renderList() loops over the mechanisms, scores each one, sorts them, and builds a card for each with a small helper called el(tag, text, class), which makes one piece of the page. When you move a slider, renderList() runs again and the cards rebuild instantly.',
+      'The look comes from styles.css. Colors are stored as variables like --accent and --bg. Dark mode just swaps those variables, so every part of the app changes color at once.',
+    ],
+    flow: [['You move a slider', ''], ['renderList()', 'score + sort'], ['el() builds cards', ''], ['styles.css', 'makes it look nice']],
+    code: 'function el(tag, text, cls) {\n  const e = document.createElement(tag);   // make a new piece of the page\n  if (text != null) e.textContent = text;\n  if (cls) e.className = cls;              // styles.css decides how it looks\n  return e;\n}',
+    tryIt: 'Press the moon button in the top bar (or D). Only the color variables change, but the whole app switches theme.',
+    quiz: ['What happens after you drag a slider?', 'renderList() runs again: it rescores every mechanism, sorts them, and rebuilds the cards with el().'],
+  },
+  {
     title: 'The data: one file describes every mechanism',
     text: [
       'Everything the app knows about the 27 mechanisms lives in one file: data/mechanisms.json. Each mechanism is a list of facts: its name, category, a short summary, 11 ratings, how it connects to other mechanisms, what to search on Chief Delphi, and which FRCDesign pages explain it.',
@@ -80,11 +92,43 @@ const LESSONS = [
     quiz: ['What does the builder say if you pick a pivoting wrist but no arm or elevator?', 'That the wrist has nothing to mount on. Its interface says it mounts on an arm end or an elevator carriage.'],
   },
   {
+    title: 'Calculators, parts, and real results',
+    text: [
+      'Each mechanism page has a Calculators tab with physics checks (calcs.js): roller surface speed, flywheel shot speed, elevator speed and strength, arm torque, drive speed, and climber pull. You pick a motor (like a Kraken or NEO) and a gear ratio, and it uses the motor\'s real free speed and stall torque to tell you if the design is fast or strong enough.',
+      'Example: arm torque = arm weight × distance to its center × gravity. If that is more than the motor\'s torque times the gear ratio, the arm can\'t lift itself, and the calculator says so.',
+      'The Parts & cost tab lists the usual parts and links straight to vendor searches (WCP, REV, AndyMark). The Overview tab shows real results: how teams that used a mechanism actually did, using Statbotics EPA (a points-per-match rating) and The Blue Alliance.',
+    ],
+    tryIt: 'Open the Single-jointed arm, go to Calculators, and lower the gear ratio until the torque check turns red.',
+    quiz: ['Why does the arm calculator need a gear ratio?', 'The gearbox multiplies the motor\'s torque. Without enough reduction, the motor alone is too weak to lift the arm.'],
+  },
+  {
+    title: 'The CAD Explorer: real 3D robots inside the app',
+    text: [
+      'Many teams publish their robot CAD on Onshape. When you click an Onshape link, main.js uses the Onshape API to download the model as a glTF file (a common 3D format) and saves it, since it can take a few minutes the first time. It also asks Onshape for the parts list (the BOM), the weight, and the center of gravity.',
+      'viewer.js draws it with three.js, a 3D library. Orbit controls let you spin and zoom. Clicking a part uses a raycaster: it shoots an invisible line from the mouse into the scene and picks the first part it hits, which turns dark blue.',
+      'The tools are mostly math on the parts\' positions. Measure finds the distance between two clicked points. Section view uses a clipping plane that hides everything on one side. Explode pushes each part away from the middle. X-ray makes parts see-through and draws only their sharp edges. Color by material reads each part\'s material from the BOM.',
+    ],
+    flow: [['Click Onshape link', ''], ['main.js downloads', 'glTF + BOM + weight'], ['Saved to cache', 'fast next time'], ['three.js draws it', 'viewer.js'], ['Click, measure, cut', 'raycaster + math']],
+    tryIt: 'Open a mechanism\'s CAD models tab, open a full-robot CAD, then press M and click two points to measure. Press K to see every key.',
+    quiz: ['How does the app know which part you clicked?', 'A raycaster: it shoots an invisible line from the mouse into the 3D scene and selects the first part the line hits.'],
+  },
+  {
+    title: 'Team page, PDF binder, tour, and shortcuts',
+    text: [
+      'The Team tab stores your team\'s number, limits (weight, budget, motors), a decision log, votes, and comments. It\'s saved in team-data.json on your computer, so it\'s still there next time you open the app.',
+      'Export binder builds one long page out of your robot, plan, and decisions, then uses Electron\'s printToPDF to save it as a PDF in Documents. That gives you something to hand a mentor or bring to a design review.',
+      'polish.js adds the first-time tour, the help window (?), keyboard shortcuts, and remembered settings like your slider positions (saved in localStorage, the browser\'s small built-in storage).',
+    ],
+    tryIt: 'Press ? for the help window, or restart the tour from it.',
+    quiz: ['Where does the team\'s decision log get saved?', 'In team-data.json on your own computer, through main.js, since the screen can\'t write files itself.'],
+  },
+  {
     title: 'How we know it works: tests',
     text: [
       'npm test runs 34 automatic checks in under a second. They test the math with known answers (like the 22 ÷ 6 example), the compatibility rules, the keyword backup, the calculators against physics formulas, the robot builder, and that the data file has no mistakes.',
       'A self-test opens the real app, visits every page and tab, and reports any error. Separate slow tests run the AI on 20 sample requests and grade how often it understands them.',
       'Tests matter because when you change one thing, they instantly show whether you broke something else.',
+      'npm run dist uses electron-builder to pack everything into one Mechanism-Finder-Demo.exe that runs without installing anything. The code is on GitHub, and the .exe is attached to a GitHub Release.',
     ],
     code: 'test(\'weights change the result (the 4×5 + 2×1 ÷ 6 example)\', () => {\n  close(weightedScore({ cost: 4, reliability: 2 }, { cost: 5, reliability: 1 }), 22 / 6);\n});',
     quiz: ['If someone changed the scoring code and made a mistake, how would you find out?', 'Run npm test. The math tests compare against known answers and would fail, showing exactly which one broke.'],
@@ -97,6 +141,7 @@ const EXPLAIN = [
   'It checks whether mechanisms work together using rules about mounting, game piece handoff height, pneumatics, and motors.',
   'It pulls real information from Chief Delphi, FRCDesign, The Blue Alliance, and Onshape, and saves it so it works offline.',
   'A local AI summarizes forum discussions with clickable sources, because AI can be wrong and every claim should be checkable.',
+  'Teams\' real Onshape CAD opens in a built-in 3D viewer where you can measure, cut, X-ray, and see weight and center of gravity.',
 ];
 
 function renderLearn() {
@@ -134,11 +179,11 @@ function renderLearn() {
   });
 
   const sum = el('section', null, 'lesson');
-  sum.append(el('div', '★', 'lessonNum'), el('h2', 'Explaining it to your teacher in five sentences'));
+  sum.append(el('div', '★', 'lessonNum'), el('h2', 'Explaining it to your teacher in six sentences'));
   const body = el('div', null, 'body');
   const ol = el('ol', null, 'aiPoints');
   EXPLAIN.forEach(s => ol.append(el('li', s)));
-  body.append(ol, el('p', 'If you can say these in your own words and answer the eight "check yourself" questions, you understand how the app works.', 'hint'));
+  body.append(ol, el('p', `If you can say these in your own words and answer the ${LESSONS.length} "check yourself" questions, you understand how the app works.`, 'hint'));
   sum.append(body);
   main.append(sum);
 }
