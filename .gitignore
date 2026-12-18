@@ -6,3 +6,5 @@ team-data.json
 *.log
 # Built installer (attached to GitHub Releases instead of stored in the repo)
 dist/
+# API keys copied into the built .exe (tools/bundle-keys.js). Never commit.
+bundled-keys.json

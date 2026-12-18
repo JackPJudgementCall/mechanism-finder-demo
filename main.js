@@ -19,13 +19,18 @@ const ONE_DAY = 24 * 60 * 60 * 1000;
 
 // Read a secret from the environment, or (if this shell started before it was saved)
 // straight from the Windows user environment in the registry.
+// The built .exe also carries the team's keys in bundled-keys.json (made by tools/bundle-keys.js at
+// build time, never saved to GitHub), so the app works on any team computer.
+let BUNDLED = {};
+try { BUNDLED = require('./bundled-keys.json'); } catch { /* not built with keys */ }
 function getUserEnv(name) {
   if (process.env[name]) return process.env[name];
   try {
     const out = execSync(`reg query HKCU\\Environment /v ${name}`, { encoding: 'utf8' });
     const m = out.match(new RegExp(`${name}\\s+REG_\\w+\\s+(\\S+)`));
-    return m ? m[1] : null;
-  } catch { return null; }
+    if (m) return m[1];
+  } catch { /* not set on this computer */ }
+  return BUNDLED[name] || null;
 }
 const TBA_KEY = getUserEnv('TBA_API_KEY');
 

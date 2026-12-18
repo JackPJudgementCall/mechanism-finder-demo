@@ -10,7 +10,7 @@
     "test": "node --test tests/math.test.js",
     "eval:ai": "node tests/ai-search-eval.js",
     "eval:tools": "node tests/ai-tools-eval.js",
-    "dist": "electron-builder --win portable",
+    "dist": "node tools/bundle-keys.js && electron-builder --win portable",
     "vendor": "node tools/vendor-three.js"
   },
   "build": {
@@ -19,6 +19,7 @@
     "files": [
       "main.js",
       "preload.js",
+      "bundled-keys.json",
       "ai-search.js",
       "ai-tools.js",
       "src/**/*",
