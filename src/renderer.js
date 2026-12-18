@@ -1,4 +1,4 @@
-// THROWAWAY DEMO — written by Claude, not student work. Do not submit.
+// Mechanism Finder. Code written with Claude (AI); see the "How it works" tab.
 
 const CRITERIA = [
   ['cost', 'Cost'], ['buildTime', 'Build time'], ['complexity', 'Complexity'],
@@ -46,7 +46,7 @@ const TYPE_ART = {
   'Claw / pinch': '<svg viewBox="0 0 120 70"><path d="M20 35 L60 35"/><path d="M60 35 L90 18 L104 26"/><path d="M60 35 L90 52 L104 44"/><circle cx="60" cy="35" r="4"/></svg>',
 };
 
-const state = { cat: 'intake', selected: null, type: '', minRel: 0, heroImg: {}, heroSrc: {}, heroTried: new Set(), ai: null, sliders: {}, compare: new Set() };
+const state = { cat: 'intake', selected: null, type: '', minRel: 0, cadOnly: false, heroImg: {}, heroSrc: {}, heroTried: new Set(), ai: null, sliders: {}, compare: new Set() };
 
 // Card pictures for mechanisms with no FRCDesign render: the most-liked on-topic photo from their
 // Chief Delphi threads. Fetched one at a time, only for the category being looked at.
@@ -102,7 +102,7 @@ function finalScore(m) {
 function ranked() {
   const q = $('search').value.trim();
   return mechanisms
-    .filter(m => m.category === state.cat && matches(m, q) && (!state.type || m.type === state.type) && m.ratings.reliability >= state.minRel && meetsLimits(m))
+    .filter(m => m.category === state.cat && matches(m, q) && (!state.type || m.type === state.type) && m.ratings.reliability >= state.minRel && (!state.cadOnly || hasCad(m)) && meetsLimits(m))
     .map(m => ({ m, s: finalScore(m) }))
     .sort((a, b) => b.s - a.s);
 }
@@ -593,14 +593,50 @@ function renderDetail(m) {
   buildMedia(paneEls.media, mediaP, tabBtns.media);
 }
 
+// Mechanisms with real top-team CAD examples on FRCDesign.org.
+const hasCad = (m) => !!m.fdExamples;
+
+// The rubric's steps for one rating: start, each change and why, then the rounded result.
+function ratingSteps(m, k) {
+  const w = m.ratingWhy?.[k];
+  const box = el('div', null, 'stepsBox');
+  if (!w) return box;
+  const sign = (d) => d === 0 ? '±0' : (d > 0 ? '+' : '−') + String(Math.abs(d)).replace('0.5', '½').replace('.5', '½').replace('0.25', '¼').replace('0.75', '¾');
+  box.append(el('div', `Start at ${w.start}`, 'step'));
+  w.steps.forEach(([why, d]) => { const r = el('div', null, 'step'); r.append(el('span', sign(d), 'stepD'), document.createTextNode(' ' + why)); box.append(r); });
+  if (w.missing?.length) box.append(el('div', `Doesn't have: ${w.missing.join('; ')}`, 'step muted'));
+  box.append(el('div', `= ${+w.raw.toFixed(2)} → rounded and kept between 1 and 5 → ${w.value}`, 'step total'));
+  return box;
+}
+
+// The design facts the ratings are calculated from.
+function factsBox(m) {
+  const f = rubric.factsOf(m), M = rubric.FACT_MEANING;
+  const d = document.createElement('details');
+  d.className = 'quiz';
+  d.append(el('summary', 'The design facts these ratings come from'));
+  const t = el('table', null, 'evTable');
+  for (const k of ['motors', 'pneumatics', 'control', 'joints', 'stages', 'outsideFrame', 'build', 'size', 'steering', 'codeExtras']) {
+    const tr = el('tr'); const v = f[k];
+    tr.append(el('td', M[k]), el('td', typeof v === 'boolean' ? (v ? 'yes' : 'no') : String(v)));
+    t.append(tr);
+  }
+  d.append(t);
+  return d;
+}
+
 function buildOverview(pane, m, fdP) {
   const grid = el('div', null, 'twoCol');
 
-  const ratings = section('Ratings', 'made up for this demo');
+  const ratings = section('Ratings', 'calculated from design facts · click one to see how');
   for (const [k, label] of CRITERIA) {
-    const row = el('div', null, 'ratingRow');
+    const d = document.createElement('details');
+    d.className = 'ratingWhy';
+    const row = el('summary', null, 'ratingRow');
+    row.title = MEANING[k];
     row.append(el('span', label), bar(m.ratings[k]), el('span', String(m.ratings[k]), 'rnum'));
-    ratings.append(row);
+    d.append(row, ratingSteps(m, k));
+    ratings.append(d);
   }
 
   const side = el('div', null, 'stack');
@@ -612,7 +648,7 @@ function buildOverview(pane, m, fdP) {
 
   grid.append(ratings, side);
   pane.append(grid);
-  ratings.append(el('p', m.ratingNote || '', 'hint small'));
+  ratings.append(el('p', m.ratingNote || '', 'hint small'), factsBox(m));
 
   // Why this score: every weighted criterion's contribution, so the math can be checked.
   const why = section('Why this score', 'your priorities × its ratings');
@@ -1082,6 +1118,8 @@ async function init() {
   initTheme();
   const prefs = loadPrefs(); // last category and slider settings (polish.js)
   mechanisms = await window.api.loadMechanisms();
+  // Ratings are calculated from each design's facts by the rubric (rubric.js), never typed in by hand.
+  for (const m of mechanisms) { const r = rubric.rate(m); m.ratings = r.ratings; m.ratingWhy = r.why; }
   $('helpBtn').addEventListener('click', showHelp);
   setupShortcuts();
 
@@ -1110,6 +1148,8 @@ async function init() {
   $('aiQuery').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); runAiSearch(); } });
 
   segmented($('relChips'), [[0, 'Any'], [3, '3+'], [4, '4+'], [5, '5']], v => { state.minRel = v; renderList(); });
+  segmented($('cadChips'), [[false, 'Any'], [true, 'Has CAD']], v => { state.cadOnly = v; renderList(); });
+  $('cadChips').title = 'Has CAD = FRCDesign.org has real top-team examples of this design with CAD you can open.';
 
   $('search').addEventListener('input', () => { if ($('viewTeams').classList.contains('hidden')) renderList(); });
 

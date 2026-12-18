@@ -1,4 +1,4 @@
-// THROWAWAY DEMO — written by Claude, not student work.
+// Mechanism Finder. Code written with Claude (AI); see the "How it works" tab.
 // Robot builder: totals and checks for a whole robot made of chosen mechanisms.
 // Needs compat (src/compat.js). Loaded as a plain script (window.builder) or by Node tests.
 

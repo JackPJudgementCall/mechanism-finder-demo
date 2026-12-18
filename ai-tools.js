@@ -1,4 +1,4 @@
-// THROWAWAY DEMO — written by Claude, not student work. Do not submit.
+// Mechanism Finder. Code written with Claude (AI); see the "How it works" tab.
 // AI tools that run on the local model: failure database, kickoff mode, ask-a-mentor, prototype critique.
 // main.js handles downloading, caching, and the one-at-a-time queue; this file only talks to the model.
 

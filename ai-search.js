@@ -1,4 +1,4 @@
-// THROWAWAY DEMO — written by Claude, not student work. Do not submit.
+// Mechanism Finder. Code written with Claude (AI); see the "How it works" tab.
 // AI advanced search with the local model (Ollama). Used by main.js and by tests/ai-search-test.js,
 // so the tests check exactly what the app runs.
 

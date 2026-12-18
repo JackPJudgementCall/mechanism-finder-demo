@@ -1,4 +1,4 @@
-// THROWAWAY DEMO — written by Claude, not student work.
+// Mechanism Finder. Code written with Claude (AI); see the "How it works" tab.
 // Ease of use: remembers your settings, keyboard shortcuts, a help window, and a first-time tour.
 // Uses helpers and state from renderer.js (el, $, state, weights, CATEGORIES, pickCategory, …).
 

@@ -2,7 +2,7 @@
   "name": "frc-intake-throwaway-demo",
   "version": "0.0.1",
   "private": true,
-  "description": "THROWAWAY DEMO written by Claude. Not student work. Do not submit.",
+  "description": "Mechanism Finder: helps FRC teams pick mechanisms. Code written with Claude (AI).",
   "author": "Claude (AI-built demo for Jack's FRC final)",
   "main": "main.js",
   "scripts": {

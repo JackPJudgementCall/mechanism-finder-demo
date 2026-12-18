@@ -1,4 +1,4 @@
-// THROWAWAY DEMO — written by Claude, not student work.
+// Mechanism Finder. Code written with Claude (AI); see the "How it works" tab.
 // Runs many plain-English requests through the real AI search (same code the app uses) and checks
 // whether the local model understood each one. Run: node tests/ai-search-eval.js
 // Requests run one at a time on purpose: a laptop can't run several copies of the model at once.

@@ -1,4 +1,4 @@
-// THROWAWAY DEMO — written by Claude, not student work.
+// Mechanism Finder. Code written with Claude (AI); see the "How it works" tab.
 // Rule-based compatibility: how simply mechanism `a` works with mechanism `b`, 1-5, with reasons.
 // Uses each mechanism's `interface` data (mountsOn, provides, pieceIn, pieceOut, motors, pneumatics, control).
 // Loaded by the app as a plain script (defines window.compat) and by Node tests (module.exports).

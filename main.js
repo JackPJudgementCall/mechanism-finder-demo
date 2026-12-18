@@ -1,4 +1,4 @@
-// THROWAWAY DEMO — written by Claude, not student work. Do not submit.
+// Mechanism Finder. Code written with Claude (AI); see the "How it works" tab.
 // Main process: files, network, caching, AI calls. The window never touches these directly.
 
 const { app, BrowserWindow, ipcMain, shell, screen } = require('electron');
@@ -810,7 +810,7 @@ function createWindow() {
     show: !process.env.DEMO_HIDDEN,
     paintWhenInitiallyHidden: true,
     backgroundColor: '#0f1115',
-    title: 'Mechanism Finder — THROWAWAY DEMO',
+    title: 'Mechanism Finder',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,

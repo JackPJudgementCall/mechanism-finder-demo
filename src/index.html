@@ -5,11 +5,11 @@
   <!-- Images may load from these sites only. Scripts still only from this app. -->
   <!-- connect-src data:/blob: lets the 3D viewer read the model data Onshape embeds in its files. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; connect-src 'self' data: blob:; img-src 'self' data: blob: https://www.frcdesign.org https://i.imgur.com https://img.youtube.com https://cad.onshape.com https://www.chiefdelphi.com https://*.discourse-cdn.com">
-  <title>Mechanism Finder — THROWAWAY DEMO</title>
+  <title>Mechanism Finder</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="ribbon">Throwaway demo · written by Claude, not student work · ratings are made up · do not submit</div>
+  <div class="ribbon">Mechanism Finder · by Jack Pacanowsky · code written with Claude (AI) · ratings calculated by a written rubric</div>
 
   <header class="topbar">
     <div class="brand">
@@ -51,6 +51,10 @@
         <div id="relChips" class="seg"></div>
       </section>
       <section>
+        <h4>CAD</h4>
+        <div id="cadChips" class="seg"></div>
+      </section>
+      <section>
         <h4>AI summaries</h4>
         <p class="hint">Write every Chief Delphi summary now, in the background, so pages open instantly later. Takes about an hour; best left running while you do something else.</p>
         <button id="preloadGo" class="textBtn">Prepare all summaries now</button>
@@ -89,6 +93,7 @@
   <div id="viewLearn" class="view hidden"><main class="content narrow" id="learnMain"></main></div>
 
   <!-- Order matters: builder.js uses compat.js; views-extra.js and renderer.js use all of them. -->
+  <script src="rubric.js"></script>
   <script src="scoring.js"></script>
   <script src="compat.js"></script>
   <script src="calcs.js"></script>

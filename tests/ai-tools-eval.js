@@ -1,4 +1,4 @@
-// THROWAWAY DEMO — written by Claude, not student work.
+// Mechanism Finder. Code written with Claude (AI); see the "How it works" tab.
 // Slow check of the four AI tools against the real local model (needs Ollama). Run: npm run eval:tools
 // Prints what each tool returned so a person can judge whether it makes sense.
 

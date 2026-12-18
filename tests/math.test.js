@@ -1,4 +1,4 @@
-// THROWAWAY DEMO — written by Claude, not student work.
+// Mechanism Finder. Code written with Claude (AI); see the "How it works" tab.
 // Fast automatic checks (no internet, no AI). Run: npm test
 // If a code change breaks the ranking math, the compatibility rules, the keyword backup,
 // or the data file, one of these fails and says what broke.
@@ -142,6 +142,29 @@ test('every mechanism has all 11 ratings, each a whole number from 1 to 5', () =
     const v = m.ratings[k];
     assert.ok(Number.isInteger(v) && v >= 1 && v <= 5, `${m.id}.${k} = ${v}`);
   }
+});
+
+test('rubric: the ratings in the data file match what the rubric calculates from the facts', () => {
+  const { rate } = require('../src/rubric.js');
+  for (const m of data) {
+    assert.ok(m.facts, `${m.id}: no facts`);
+    assert.deepEqual(m.ratings, rate(m).ratings, `${m.id}: run node tools/apply-ratings.js`);
+  }
+});
+
+test('rubric: a fixed under-the-bumper roller works out by hand', () => {
+  const { rate } = require('../src/rubric.js');
+  const m = data.find(x => x.id === 'utb-fixed');
+  // 1 motor: cost 5 − ½ = 4.5 → 5. Plates: manufacturing starts at 4. Rollers + full width: effectiveness 1 + 2 = 3.
+  const r = rate(m);
+  assert.equal(r.ratings.cost, 5); assert.equal(r.ratings.manufacturing, 4); assert.equal(r.ratings.effectiveness, 3);
+});
+
+test('rubric: sticking out past the bumper lowers robustness', () => {
+  const { rate } = require('../src/rubric.js');
+  const base = { category: 'intake', interface: { motors: 1, control: 'simple' }, facts: { build: 'plates', size: 1, caps: [] } };
+  const out = { ...base, facts: { ...base.facts, outsideFrame: true } };
+  assert.ok(rate(out).ratings.robustness < rate(base).ratings.robustness);
 });
 
 test('every mechanism has interface data, search words, and valid FRCDesign paths', () => {

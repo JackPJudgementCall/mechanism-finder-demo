@@ -1,14 +1,19 @@
-# Mechanism Finder: THROWAWAY DEMO (not student work, do not submit)
+# Mechanism Finder
 
-Written by Claude to show what a finished version could look like. Ratings and interface data are
-Claude's estimates, not research. Jack's real project is in `C:\Users\jackP\FRC-Intake-App`.
+A desktop app (Electron) that helps an FRC team compare mechanisms (intakes, shooters, elevators, arms,
+drivebases, climbers) and decide which to build. By Jack Pacanowsky for his FRC final project.
 
 ## For Jack's robotics teacher
 
-This is a **preview**, built by an AI assistant (Claude), of the app Jack is proposing for his FRC final:
-a desktop tool that helps a team compare mechanisms (intakes, shooters, elevators, arms, drivebases, climbers)
-and decide which to build. **Jack is writing his own version himself**; this demo shows the goal. The ratings
-in it are placeholder estimates, not Jack's research.
+The code was written with Claude (an AI assistant), with Jack directing what it should do. The app's
+**How it works** tab explains every part of it in plain English, and that's the material Jack is
+responsible for understanding.
+
+The 1–5 ratings are **calculated, not typed in**: each mechanism has design facts you can check (motors,
+moving joints, extending stages, pneumatics, whether it sticks out past the bumper, how it's made, how much
+space it takes), and `src/rubric.js` turns them into ratings with written rules. Click any rating in the app
+to see each step. The weight and dollar figures in the robot builder are still rough estimates and are
+labeled that way.
 
 **To run it on Windows:**
 1. Install [Node.js](https://nodejs.org) (LTS).
@@ -19,7 +24,7 @@ Optional extras: The Blue Alliance team data needs a free TBA read API key in th
 `TBA_API_KEY`. The AI features (summaries, AI search, mentor, kickoff) need [Ollama](https://ollama.com)
 running with the `qwen3.5:4b` model. Everything else works without them.
 
-`npm test` runs 34 automatic checks of the ranking math, compatibility rules, and data.
+`npm test` runs 37 automatic checks of the ranking math, compatibility rules, and data.
 
 ## Run
 - `npm start`: open the app

@@ -1,4 +1,4 @@
-// THROWAWAY DEMO — written by Claude, not student work.
+// Mechanism Finder. Code written with Claude (AI); see the "How it works" tab.
 // The ranking math, kept separate so tests/math.test.js can check it.
 // Loaded by the app as a plain script (window.scoring) and by Node tests (module.exports).
 

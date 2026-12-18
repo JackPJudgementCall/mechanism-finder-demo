@@ -1,4 +1,4 @@
-// THROWAWAY DEMO — written by Claude, not student work.
+// Mechanism Finder. Code written with Claude (AI); see the "How it works" tab.
 // Real-world evidence for a design: the documented top-team robots that used it (from FRCDesign.org's
 // examples) and how good those robots were (Statbotics EPA world rank). Unlike the 1–5 ratings, these
 // are real numbers, and the app labels them that way.

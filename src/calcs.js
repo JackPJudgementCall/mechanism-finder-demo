@@ -1,4 +1,4 @@
-// THROWAWAY DEMO — written by Claude, not student work.
+// Mechanism Finder. Code written with Claude (AI); see the "How it works" tab.
 // Mechanism calculators (like a mini ReCalc). Plain physics plus FRC rules of thumb, labeled as such.
 // Loaded by the app as a plain script (window.calcs) and by Node tests (module.exports).
 

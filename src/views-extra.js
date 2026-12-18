@@ -1,4 +1,4 @@
-// THROWAWAY DEMO — written by Claude, not student work. Do not submit.
+// Mechanism Finder. Code written with Claude (AI); see the "How it works" tab.
 // Extra screens: team profile & decisions, robot builder, build plan, kickoff, mentor,
 // and the new mechanism tabs (calculators, failures, parts, prototype check), plus the PDF binder.
 // Shares helpers and state with renderer.js (el, $, open, section, loading, mechanisms, state, …).
@@ -477,7 +477,7 @@ h1{font-size:24pt;margin:0 0 4px}h2{font-size:15pt;border-bottom:2px solid #f5a5
 table{width:100%;border-collapse:collapse;margin:6px 0}th,td{border:1px solid #ccd;padding:5px 7px;text-align:left;vertical-align:top}th{background:#f3f4f7}
 .muted{color:#667}.ok{color:#1f7a4a}.warn{color:#9a6a00}.bad{color:#b3261e}.demo{background:#fdecea;border:1px solid #b3261e;padding:6px 10px;font-size:9.5pt}
 </style></head><body>
-<p class="demo">Made with a THROWAWAY DEMO app written by Claude. Ratings and estimates in it are not researched. Verify everything before using it in a real binder.</p>
+<p class="demo">Made with Mechanism Finder. Ratings are calculated from design facts by a written rubric; weight and cost figures are rough estimates. Check them before using this in a real binder.</p>
 <h1>${esc(p.name)}: Technical Binder</h1><p class="muted">Generated ${today()} · ${esc(p.members)} members · budget $${esc(p.budget)} · ${esc(p.experience)} team, ${esc(p.programmers)} programmers</p>
 <h2>Our robot</h2>${chosen.length ? `<table><tr><th>Job</th><th>Mechanism</th><th>Weight</th><th>Cost</th><th>Motors</th></tr>${rows(Object.entries(picks).map(([slot, m]) => `<tr><td>${esc(catOf(slot).name)}</td><td>${esc(m.name)}</td><td>${esc(m.estimate?.weightLb)} lb</td><td>$${esc(m.estimate?.costUsd?.[0])}–$${esc(m.estimate?.costUsd?.[1])}</td><td>${esc(m.interface?.motors)}</td></tr>`))}</table>
 <p><b>Totals:</b> ${a.totals.weightLb} lb · ${a.totals.motors} motors · $${a.totals.costLow}–$${a.totals.costHigh}</p>

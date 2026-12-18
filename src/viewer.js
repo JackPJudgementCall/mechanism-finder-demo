@@ -1,4 +1,4 @@
-// THROWAWAY DEMO — written by Claude, not student work.
+// Mechanism Finder. Code written with Claude (AI); see the "How it works" tab.
 // CAD Explorer: everything you'd do to LOOK AT and UNDERSTAND a finished Onshape CAD, without editing it.
 //   Left:   parts tree (browse, search, hide/show) and parts list (bill of materials: qty, material, weight)
 //   Middle: the 3D model, standard views, display modes (shaded / X-ray / wireframe), cut-in-half

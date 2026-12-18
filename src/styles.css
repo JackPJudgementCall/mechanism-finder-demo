@@ -1,4 +1,4 @@
-/* THROWAWAY DEMO — written by Claude, not student work.
+/* Mechanism Finder. Code written with Claude (AI); see the "How it works" tab.
    Look: a polished presentation deck. Light and airy by default, bold Poppins headings, Inter body text,
    white cards with soft shadows, warm orange + blue accents. Dark mode via the ☾ button (data-theme="dark"). */
 
@@ -107,8 +107,8 @@ h1, h2, h3, h4 { margin: 0; font-family: var(--display); }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
-/* Demo ribbon: impossible to miss, but calm */
-.ribbon { background: linear-gradient(90deg, #b3261e, #d1452f); color: #fff; font-size: 12px; font-weight: 600; text-align: center; padding: 5px 12px; letter-spacing: .2px; }
+/* Credit line at the top */
+.ribbon { background: var(--surface-2); color: var(--text-3); border-bottom: 1px solid var(--border); font-size: 12px; font-weight: 600; text-align: center; padding: 5px 12px; letter-spacing: .2px; }
 
 /* ---------- Top bar ---------- */
 .topbar { display: flex; align-items: center; gap: 22px; padding: 0 26px; height: 64px; background: var(--surface); border-bottom: 1px solid var(--border); box-shadow: var(--shadow-sm); flex-shrink: 0; position: relative; z-index: 2; }
@@ -486,3 +486,34 @@ kbd { font-family: var(--body); font-size: 12px; font-weight: 700; text-align: c
 .quiz { margin-top: 12px; }
 .quiz summary { color: var(--accent); font-weight: 700; }
 .quiz div { padding: 8px 0 0 14px; color: var(--text-2); }
+
+/* How it works: progress, contents, where-in-the-code, glossary */
+.learnProgress { display: flex; align-items: center; gap: 14px; margin: 4px 0 14px; font-weight: 600; font-size: 13.5px; color: var(--text-2); }
+.learnBar { flex: 1; max-width: 320px; height: 8px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--border); overflow: hidden; }
+.learnBar div { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent-2), var(--accent)); transition: width .3s; }
+.learnToc { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+.tocLink { font: inherit; font-size: 13px; padding: 7px 12px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+.tocLink:hover { border-color: var(--accent); }
+.tocLink.done { background: var(--accent-soft); border-color: var(--accent); }
+.tocLink.done::before { content: '✓ '; color: var(--accent); font-weight: 700; }
+.tocLink.extra { color: var(--blue); }
+.lesson { scroll-margin-top: 16px; }
+.whereCode { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 12px 0 4px; }
+.whereLabel { font-size: 12.5px; font-weight: 700; color: var(--text-3); margin-right: 4px; }
+.fileChip { font-family: "Cascadia Code", Consolas, monospace; font-size: 12px; padding: 3px 8px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+.learnCheck { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; font-weight: 600; font-size: 13.5px; cursor: pointer; }
+.learnCheck input { width: 16px; height: 16px; accent-color: var(--accent); }
+.glossary { display: grid; grid-template-columns: max-content 1fr; gap: 8px 18px; margin: 6px 0; }
+.glossary dt { font-weight: 700; }
+.glossary dd { margin: 0; color: var(--text-2); font-size: 14px; }
+@media (max-width: 700px) { .glossary { grid-template-columns: 1fr; } .glossary dd { margin-bottom: 6px; } }
+
+/* Ratings: click a row to see how the rubric calculated it */
+.ratingWhy > summary { list-style: none; cursor: pointer; border-radius: 8px; }
+.ratingWhy > summary::-webkit-details-marker { display: none; }
+.ratingWhy > summary:hover { background: var(--surface-2); }
+.stepsBox { margin: 0 0 12px; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--surface-2); border-radius: 0 10px 10px 0; font-size: 13px; color: var(--text-2); }
+.step { margin: 3px 0; }
+.stepD { display: inline-block; min-width: 34px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.step.muted { color: var(--text-3); font-style: italic; }
+.step.total { font-weight: 700; color: var(--text); margin-top: 6px; }

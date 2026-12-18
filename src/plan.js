@@ -1,4 +1,4 @@
-// THROWAWAY DEMO — written by Claude, not student work.
+// Mechanism Finder. Code written with Claude (AI); see the "How it works" tab.
 // Build plan: turns a chosen robot into a 6-week schedule with tasks per subteam.
 // Harder mechanisms (low build-time and complexity ratings) get more prototyping time.
 // Loaded as a plain script (window.plan) or by Node tests.
@@ -9,7 +9,7 @@
   // 1 (easy) to 3 (hard), from how fast and how simple it is to build.
   function difficulty(m) {
     const pts = (6 - m.ratings.buildTime) + (6 - m.ratings.complexity); // 2..10
-    return pts <= 4 ? 1 : pts <= 7 ? 2 : 3;
+    return pts <= 3 ? 1 : pts <= 5 ? 2 : 3;
   }
 
   // picks: list of chosen mechanisms. Returns { weeks: [{ n, focus, tasks: [{team, text}] }], warnings }.

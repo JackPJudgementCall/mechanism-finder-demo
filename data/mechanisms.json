@@ -11,17 +11,17 @@
       "touch-it-own-it"
     ],
     "ratings": {
-      "cost": 3,
-      "buildTime": 3,
-      "complexity": 3,
-      "effectiveness": 5,
-      "weight": 2,
-      "manufacturing": 3,
-      "reliability": 3,
-      "packaging": 2,
-      "robustness": 2,
-      "programming": 4,
-      "serviceability": 3
+      "cost": 4,
+      "weight": 3,
+      "complexity": 4,
+      "buildTime": 4,
+      "manufacturing": 4,
+      "reliability": 4,
+      "robustness": 3,
+      "programming": 3,
+      "serviceability": 5,
+      "packaging": 4,
+      "effectiveness": 4
     },
     "summary": "A roller bar swings out past the bumper on a pivot and pulls pieces in across the whole robot width. Very forgiving to drive, but it sticks out where other robots can hit it.",
     "pairsWith": [
@@ -69,7 +69,7 @@
       "pneumatics": false,
       "control": "position"
     },
-    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "ratingNote": "Calculated from the design facts with the written rubric (src/rubric.js). Click a rating to see every step.",
     "estimate": {
       "weightLb": 8,
       "costUsd": [
@@ -104,7 +104,21 @@
         "vendor": "REV",
         "query": "maxplanetary"
       }
-    ]
+    ],
+    "facts": {
+      "joints": 1,
+      "stages": 0,
+      "outsideFrame": true,
+      "build": "plates",
+      "size": 2,
+      "codeExtras": 0,
+      "steering": 0,
+      "caps": [
+        "roller",
+        "wide",
+        "reach"
+      ]
+    }
   },
   {
     "id": "otb-four-bar",
@@ -117,17 +131,17 @@
       "linkage"
     ],
     "ratings": {
-      "cost": 2,
-      "buildTime": 2,
-      "complexity": 2,
-      "effectiveness": 5,
-      "weight": 2,
+      "cost": 3,
+      "weight": 3,
+      "complexity": 4,
+      "buildTime": 3,
       "manufacturing": 2,
       "reliability": 4,
-      "packaging": 2,
       "robustness": 3,
       "programming": 3,
-      "serviceability": 3
+      "serviceability": 4,
+      "packaging": 4,
+      "effectiveness": 4
     },
     "summary": "Same idea as the pivot version, but a four-bar linkage keeps the rollers at a steady angle as it deploys. Better pickup geometry, more parts to design.",
     "pairsWith": [
@@ -171,7 +185,7 @@
       "pneumatics": false,
       "control": "position"
     },
-    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "ratingNote": "Calculated from the design facts with the written rubric (src/rubric.js). Click a rating to see every step.",
     "estimate": {
       "weightLb": 9,
       "costUsd": [
@@ -206,7 +220,21 @@
         "vendor": "WCP",
         "query": "aluminum tube"
       }
-    ]
+    ],
+    "facts": {
+      "joints": 1,
+      "stages": 0,
+      "outsideFrame": true,
+      "build": "machined",
+      "size": 2,
+      "codeExtras": 0,
+      "steering": 0,
+      "caps": [
+        "roller",
+        "wide",
+        "reach"
+      ]
+    }
   },
   {
     "id": "utb-fixed",
@@ -220,16 +248,16 @@
     ],
     "ratings": {
       "cost": 5,
-      "buildTime": 5,
-      "complexity": 5,
-      "effectiveness": 3,
       "weight": 5,
-      "manufacturing": 5,
+      "complexity": 5,
+      "buildTime": 5,
+      "manufacturing": 4,
       "reliability": 5,
-      "packaging": 5,
       "robustness": 5,
       "programming": 5,
-      "serviceability": 4
+      "serviceability": 5,
+      "packaging": 5,
+      "effectiveness": 3
     },
     "summary": "Rollers sit inside the frame perimeter and pull low game pieces under the bumper. Nothing moves except the rollers, so it is cheap, light, and hard to break. Only works for pieces that fit under the bumper.",
     "pairsWith": [
@@ -260,7 +288,7 @@
       "pneumatics": false,
       "control": "simple"
     },
-    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "ratingNote": "Calculated from the design facts with the written rubric (src/rubric.js). Click a rating to see every step.",
     "estimate": {
       "weightLb": 4,
       "costUsd": [
@@ -290,7 +318,20 @@
         "vendor": "AndyMark",
         "query": "polycarbonate"
       }
-    ]
+    ],
+    "facts": {
+      "joints": 0,
+      "stages": 0,
+      "outsideFrame": false,
+      "build": "plates",
+      "size": 1,
+      "codeExtras": 0,
+      "steering": 0,
+      "caps": [
+        "roller",
+        "wide"
+      ]
+    }
   },
   {
     "id": "utb-funnel",
@@ -304,16 +345,16 @@
     ],
     "ratings": {
       "cost": 4,
-      "buildTime": 4,
-      "complexity": 4,
-      "effectiveness": 4,
       "weight": 4,
+      "complexity": 5,
+      "buildTime": 5,
       "manufacturing": 4,
-      "reliability": 4,
-      "packaging": 4,
+      "reliability": 5,
       "robustness": 5,
       "programming": 5,
-      "serviceability": 4
+      "serviceability": 5,
+      "packaging": 4,
+      "effectiveness": 4
     },
     "summary": "A fixed low intake plus angled side rollers or plates that center the game piece as it comes in, so the next mechanism always gets it in the same spot.",
     "pairsWith": [
@@ -344,7 +385,7 @@
       "pneumatics": false,
       "control": "simple"
     },
-    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "ratingNote": "Calculated from the design facts with the written rubric (src/rubric.js). Click a rating to see every step.",
     "estimate": {
       "weightLb": 5,
       "costUsd": [
@@ -374,7 +415,21 @@
         "vendor": "AndyMark",
         "query": "polycarbonate"
       }
-    ]
+    ],
+    "facts": {
+      "joints": 0,
+      "stages": 0,
+      "outsideFrame": false,
+      "build": "plates",
+      "size": 2,
+      "codeExtras": 0,
+      "steering": 0,
+      "caps": [
+        "roller",
+        "wide",
+        "center"
+      ]
+    }
   },
   {
     "id": "wrist-roller",
@@ -388,17 +443,17 @@
       "pivot"
     ],
     "ratings": {
-      "cost": 2,
-      "buildTime": 2,
-      "complexity": 1,
-      "effectiveness": 4,
-      "weight": 3,
-      "manufacturing": 2,
-      "reliability": 2,
-      "packaging": 3,
-      "robustness": 2,
-      "programming": 2,
-      "serviceability": 3
+      "cost": 4,
+      "weight": 4,
+      "complexity": 4,
+      "buildTime": 4,
+      "manufacturing": 4,
+      "reliability": 4,
+      "robustness": 5,
+      "programming": 3,
+      "serviceability": 5,
+      "packaging": 5,
+      "effectiveness": 2
     },
     "summary": "The intake rides on a wrist at the end of an arm or elevator, so the same rollers pick up and score. One mechanism does two jobs, but it needs extra motors, sensors, and careful code.",
     "pairsWith": [
@@ -438,7 +493,7 @@
       "pneumatics": false,
       "control": "position"
     },
-    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "ratingNote": "Calculated from the design facts with the written rubric (src/rubric.js). Click a rating to see every step.",
     "estimate": {
       "weightLb": 7,
       "costUsd": [
@@ -468,7 +523,19 @@
         "vendor": "WCP",
         "query": "htd belt"
       }
-    ]
+    ],
+    "facts": {
+      "joints": 1,
+      "stages": 0,
+      "outsideFrame": false,
+      "build": "plates",
+      "size": 1,
+      "codeExtras": 0,
+      "steering": 0,
+      "caps": [
+        "roller"
+      ]
+    }
   },
   {
     "id": "claw-pneumatic",
@@ -481,17 +548,17 @@
       "grip"
     ],
     "ratings": {
-      "cost": 3,
+      "cost": 4,
+      "weight": 4,
+      "complexity": 4,
       "buildTime": 4,
-      "complexity": 3,
-      "effectiveness": 2,
-      "weight": 3,
       "manufacturing": 4,
-      "reliability": 3,
-      "packaging": 3,
-      "robustness": 3,
-      "programming": 4,
-      "serviceability": 3
+      "reliability": 4,
+      "robustness": 5,
+      "programming": 5,
+      "serviceability": 5,
+      "packaging": 5,
+      "effectiveness": 1
     },
     "summary": "Two jaws closed by a pneumatic cylinder. Grips odd shapes hard, but the driver has to line up carefully, and the robot needs a whole air system.",
     "pairsWith": [
@@ -523,7 +590,7 @@
       "pneumatics": true,
       "control": "simple"
     },
-    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "ratingNote": "Calculated from the design facts with the written rubric (src/rubric.js). Click a rating to see every step.",
     "estimate": {
       "weightLb": 6,
       "costUsd": [
@@ -548,7 +615,17 @@
         "vendor": "WCP",
         "query": "aluminum tube"
       }
-    ]
+    ],
+    "facts": {
+      "joints": 1,
+      "stages": 0,
+      "outsideFrame": false,
+      "build": "plates",
+      "size": 1,
+      "codeExtras": 0,
+      "steering": 0,
+      "caps": []
+    }
   },
   {
     "id": "claw-motorized",
@@ -562,17 +639,17 @@
       "motor"
     ],
     "ratings": {
-      "cost": 2,
-      "buildTime": 3,
-      "complexity": 2,
-      "effectiveness": 3,
-      "weight": 3,
-      "manufacturing": 3,
-      "reliability": 3,
-      "packaging": 3,
-      "robustness": 3,
+      "cost": 4,
+      "weight": 4,
+      "complexity": 4,
+      "buildTime": 4,
+      "manufacturing": 4,
+      "reliability": 4,
+      "robustness": 5,
       "programming": 3,
-      "serviceability": 3
+      "serviceability": 5,
+      "packaging": 5,
+      "effectiveness": 2
     },
     "summary": "Jaws with rollers on the inside, so the claw both grips and pulls the piece in. More forgiving than a plain claw, but heavier and more complex.",
     "pairsWith": [
@@ -604,7 +681,7 @@
       "pneumatics": false,
       "control": "position"
     },
-    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "ratingNote": "Calculated from the design facts with the written rubric (src/rubric.js). Click a rating to see every step.",
     "estimate": {
       "weightLb": 7,
       "costUsd": [
@@ -634,7 +711,19 @@
         "vendor": "AndyMark",
         "query": "polycarbonate"
       }
-    ]
+    ],
+    "facts": {
+      "joints": 1,
+      "stages": 0,
+      "outsideFrame": false,
+      "build": "plates",
+      "size": 1,
+      "codeExtras": 0,
+      "steering": 0,
+      "caps": [
+        "roller"
+      ]
+    }
   },
   {
     "id": "mecanum-centering",
@@ -647,17 +736,17 @@
       "roller"
     ],
     "ratings": {
-      "cost": 3,
-      "buildTime": 4,
-      "complexity": 4,
-      "effectiveness": 4,
-      "weight": 4,
+      "cost": 4,
+      "weight": 5,
+      "complexity": 5,
+      "buildTime": 5,
       "manufacturing": 4,
-      "reliability": 4,
-      "packaging": 4,
-      "robustness": 4,
+      "reliability": 5,
+      "robustness": 5,
       "programming": 5,
-      "serviceability": 3
+      "serviceability": 5,
+      "packaging": 5,
+      "effectiveness": 4
     },
     "summary": "Angled mecanum wheels both pull the piece in and slide it to the center. Fewer parts than a funnel, but the wheels cost more and wear out.",
     "pairsWith": [
@@ -688,7 +777,7 @@
       "pneumatics": false,
       "control": "simple"
     },
-    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "ratingNote": "Calculated from the design facts with the written rubric (src/rubric.js). Click a rating to see every step.",
     "estimate": {
       "weightLb": 5,
       "costUsd": [
@@ -718,7 +807,21 @@
         "vendor": "AndyMark",
         "query": "polycarbonate"
       }
-    ]
+    ],
+    "facts": {
+      "joints": 0,
+      "stages": 0,
+      "outsideFrame": false,
+      "build": "cots",
+      "size": 1,
+      "codeExtras": 0,
+      "steering": 0,
+      "caps": [
+        "roller",
+        "wide",
+        "center"
+      ]
+    }
   },
   {
     "id": "hooded-flywheel",
@@ -731,17 +834,17 @@
       "adjustable angle"
     ],
     "ratings": {
-      "cost": 3,
-      "buildTime": 3,
-      "complexity": 3,
-      "effectiveness": 5,
+      "cost": 4,
       "weight": 3,
-      "manufacturing": 3,
+      "complexity": 4,
+      "buildTime": 4,
+      "manufacturing": 4,
       "reliability": 4,
-      "packaging": 3,
-      "robustness": 3,
-      "programming": 3,
-      "serviceability": 3
+      "robustness": 5,
+      "programming": 4,
+      "serviceability": 5,
+      "packaging": 4,
+      "effectiveness": 3
     },
     "summary": "A spinning flywheel launches the game piece against a curved hood. Moving the hood changes the shot angle, so the robot can score from many distances.",
     "pairsWith": [
@@ -788,7 +891,7 @@
       "pneumatics": false,
       "control": "velocity"
     },
-    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "ratingNote": "Calculated from the design facts with the written rubric (src/rubric.js). Click a rating to see every step.",
     "estimate": {
       "weightLb": 14,
       "costUsd": [
@@ -823,7 +926,20 @@
         "vendor": "WCP",
         "query": "bearing block"
       }
-    ]
+    ],
+    "facts": {
+      "joints": 1,
+      "stages": 0,
+      "outsideFrame": false,
+      "build": "plates",
+      "size": 2,
+      "codeExtras": 0,
+      "steering": 0,
+      "caps": [
+        "flywheel",
+        "angle"
+      ]
+    }
   },
   {
     "id": "dual-flywheel",
@@ -836,17 +952,17 @@
       "spin control"
     ],
     "ratings": {
-      "cost": 2,
-      "buildTime": 3,
-      "complexity": 3,
-      "effectiveness": 4,
-      "weight": 3,
-      "manufacturing": 3,
-      "reliability": 4,
-      "packaging": 3,
-      "robustness": 3,
-      "programming": 3,
-      "serviceability": 3
+      "cost": 4,
+      "weight": 4,
+      "complexity": 5,
+      "buildTime": 5,
+      "manufacturing": 4,
+      "reliability": 5,
+      "robustness": 5,
+      "programming": 4,
+      "serviceability": 5,
+      "packaging": 4,
+      "effectiveness": 3
     },
     "summary": "Two sets of wheels, above and below the game piece. Running them at different speeds controls spin, which makes shots more consistent.",
     "pairsWith": [
@@ -884,7 +1000,7 @@
       "pneumatics": false,
       "control": "velocity"
     },
-    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "ratingNote": "Calculated from the design facts with the written rubric (src/rubric.js). Click a rating to see every step.",
     "estimate": {
       "weightLb": 12,
       "costUsd": [
@@ -914,7 +1030,20 @@
         "vendor": "AndyMark",
         "query": "polycarbonate"
       }
-    ]
+    ],
+    "facts": {
+      "joints": 0,
+      "stages": 0,
+      "outsideFrame": false,
+      "build": "plates",
+      "size": 2,
+      "codeExtras": 0,
+      "steering": 0,
+      "caps": [
+        "flywheel",
+        "spin"
+      ]
+    }
   },
   {
     "id": "turret",
@@ -927,17 +1056,17 @@
       "rotating"
     ],
     "ratings": {
-      "cost": 1,
-      "buildTime": 1,
-      "complexity": 1,
-      "effectiveness": 5,
-      "weight": 2,
-      "manufacturing": 2,
-      "reliability": 2,
-      "packaging": 1,
-      "robustness": 2,
+      "cost": 2,
+      "weight": 1,
+      "complexity": 2,
+      "buildTime": 2,
+      "manufacturing": 1,
+      "reliability": 3,
+      "robustness": 4,
       "programming": 1,
-      "serviceability": 2
+      "serviceability": 2,
+      "packaging": 2,
+      "effectiveness": 4
     },
     "summary": "The whole shooter rotates on a turntable, so it can aim at the goal without turning the robot. Powerful but one of the hardest mechanisms to build and program.",
     "pairsWith": [
@@ -971,7 +1100,7 @@
       "pneumatics": false,
       "control": "aim"
     },
-    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "ratingNote": "Calculated from the design facts with the written rubric (src/rubric.js). Click a rating to see every step.",
     "estimate": {
       "weightLb": 20,
       "costUsd": [
@@ -1001,7 +1130,21 @@
         "vendor": "WCP",
         "query": "htd belt"
       }
-    ]
+    ],
+    "facts": {
+      "joints": 2,
+      "stages": 0,
+      "outsideFrame": false,
+      "build": "machined",
+      "size": 3,
+      "codeExtras": 0,
+      "steering": 0,
+      "caps": [
+        "flywheel",
+        "angle",
+        "aim"
+      ]
+    }
   },
   {
     "id": "fixed-shooter",
@@ -1015,16 +1158,16 @@
     ],
     "ratings": {
       "cost": 4,
-      "buildTime": 4,
-      "complexity": 5,
-      "effectiveness": 3,
       "weight": 4,
+      "complexity": 5,
+      "buildTime": 5,
       "manufacturing": 4,
       "reliability": 5,
+      "robustness": 5,
+      "programming": 4,
+      "serviceability": 5,
       "packaging": 4,
-      "robustness": 4,
-      "programming": 5,
-      "serviceability": 4
+      "effectiveness": 2
     },
     "summary": "A flywheel at one set angle. Simple and reliable, but it only scores well from a few spots on the field.",
     "pairsWith": [
@@ -1058,7 +1201,7 @@
       "pneumatics": false,
       "control": "velocity"
     },
-    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "ratingNote": "Calculated from the design facts with the written rubric (src/rubric.js). Click a rating to see every step.",
     "estimate": {
       "weightLb": 9,
       "costUsd": [
@@ -1088,7 +1231,19 @@
         "vendor": "AndyMark",
         "query": "polycarbonate"
       }
-    ]
+    ],
+    "facts": {
+      "joints": 0,
+      "stages": 0,
+      "outsideFrame": false,
+      "build": "plates",
+      "size": 2,
+      "codeExtras": 0,
+      "steering": 0,
+      "caps": [
+        "flywheel"
+      ]
+    }
   },
   {
     "id": "catapult",
@@ -1101,17 +1256,17 @@
       "spring or motor"
     ],
     "ratings": {
-      "cost": 3,
-      "buildTime": 3,
-      "complexity": 3,
-      "effectiveness": 3,
+      "cost": 5,
       "weight": 3,
-      "manufacturing": 3,
-      "reliability": 3,
-      "packaging": 3,
-      "robustness": 2,
+      "complexity": 4,
+      "buildTime": 4,
+      "manufacturing": 4,
+      "reliability": 4,
+      "robustness": 5,
       "programming": 3,
-      "serviceability": 2
+      "serviceability": 5,
+      "packaging": 4,
+      "effectiveness": 2
     },
     "summary": "An arm swings fast to throw the game piece. Good for big or odd-shaped game pieces, but slower to reload than a flywheel.",
     "pairsWith": [
@@ -1141,7 +1296,7 @@
       "pneumatics": false,
       "control": "position"
     },
-    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "ratingNote": "Calculated from the design facts with the written rubric (src/rubric.js). Click a rating to see every step.",
     "estimate": {
       "weightLb": 12,
       "costUsd": [
@@ -1171,7 +1326,19 @@
         "vendor": "WCP",
         "query": "hex shaft"
       }
-    ]
+    ],
+    "facts": {
+      "joints": 1,
+      "stages": 0,
+      "outsideFrame": false,
+      "build": "plates",
+      "size": 2,
+      "codeExtras": 0,
+      "steering": 0,
+      "caps": [
+        "big"
+      ]
+    }
   },
   {
     "id": "cascade-elevator",
@@ -1184,17 +1351,17 @@
       "rope or chain"
     ],
     "ratings": {
-      "cost": 3,
-      "buildTime": 3,
-      "complexity": 3,
-      "effectiveness": 4,
-      "weight": 3,
+      "cost": 2,
+      "weight": 2,
+      "complexity": 4,
+      "buildTime": 4,
       "manufacturing": 3,
       "reliability": 4,
-      "packaging": 3,
-      "robustness": 3,
+      "robustness": 4,
       "programming": 3,
-      "serviceability": 3
+      "serviceability": 4,
+      "packaging": 2,
+      "effectiveness": 4
     },
     "summary": "Each stage is pulled up by the one below it, so all stages move together. The most common FRC elevator, with lots of COTS kits available.",
     "pairsWith": [
@@ -1243,7 +1410,7 @@
       "pneumatics": false,
       "control": "position"
     },
-    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "ratingNote": "Calculated from the design facts with the written rubric (src/rubric.js). Click a rating to see every step.",
     "estimate": {
       "weightLb": 18,
       "costUsd": [
@@ -1273,7 +1440,21 @@
         "vendor": "WCP",
         "query": "bearing block"
       }
-    ]
+    ],
+    "facts": {
+      "joints": 0,
+      "stages": 2,
+      "outsideFrame": false,
+      "build": "cots",
+      "size": 3,
+      "codeExtras": 0,
+      "steering": 0,
+      "caps": [
+        "lift",
+        "high",
+        "fast"
+      ]
+    }
   },
   {
     "id": "continuous-elevator",
@@ -1286,17 +1467,17 @@
       "carriage first"
     ],
     "ratings": {
-      "cost": 2,
-      "buildTime": 2,
-      "complexity": 2,
-      "effectiveness": 5,
-      "weight": 3,
-      "manufacturing": 2,
-      "reliability": 3,
-      "packaging": 3,
-      "robustness": 3,
-      "programming": 2,
-      "serviceability": 2
+      "cost": 3,
+      "weight": 2,
+      "complexity": 4,
+      "buildTime": 3,
+      "manufacturing": 3,
+      "reliability": 4,
+      "robustness": 4,
+      "programming": 3,
+      "serviceability": 4,
+      "packaging": 2,
+      "effectiveness": 4
     },
     "summary": "The carriage rides all the way up the first stage before the next stage moves. Useful when the mechanism has to reach low and high quickly, but rigging is harder.",
     "pairsWith": [
@@ -1332,7 +1513,7 @@
       "pneumatics": false,
       "control": "position"
     },
-    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "ratingNote": "Calculated from the design facts with the written rubric (src/rubric.js). Click a rating to see every step.",
     "estimate": {
       "weightLb": 20,
       "costUsd": [
@@ -1362,7 +1543,21 @@
         "vendor": "WCP",
         "query": "bearing block"
       }
-    ]
+    ],
+    "facts": {
+      "joints": 0,
+      "stages": 2,
+      "outsideFrame": false,
+      "build": "plates",
+      "size": 3,
+      "codeExtras": 0,
+      "steering": 0,
+      "caps": [
+        "lift",
+        "high",
+        "firstStage"
+      ]
+    }
   },
   {
     "id": "single-stage-elevator",
@@ -1375,17 +1570,17 @@
       "chain"
     ],
     "ratings": {
-      "cost": 4,
-      "buildTime": 4,
+      "cost": 3,
+      "weight": 3,
       "complexity": 5,
-      "effectiveness": 3,
-      "weight": 4,
+      "buildTime": 4,
       "manufacturing": 4,
       "reliability": 5,
+      "robustness": 5,
+      "programming": 3,
+      "serviceability": 5,
       "packaging": 4,
-      "robustness": 4,
-      "programming": 4,
-      "serviceability": 4
+      "effectiveness": 2
     },
     "summary": "One carriage on one set of rails. Easy to build and very reliable, but it can only reach as high as the robot is tall.",
     "pairsWith": [
@@ -1421,7 +1616,7 @@
       "pneumatics": false,
       "control": "position"
     },
-    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "ratingNote": "Calculated from the design facts with the written rubric (src/rubric.js). Click a rating to see every step.",
     "estimate": {
       "weightLb": 10,
       "costUsd": [
@@ -1451,7 +1646,19 @@
         "vendor": "WCP",
         "query": "bearing block"
       }
-    ]
+    ],
+    "facts": {
+      "joints": 0,
+      "stages": 1,
+      "outsideFrame": false,
+      "build": "cots",
+      "size": 2,
+      "codeExtras": 0,
+      "steering": 0,
+      "caps": [
+        "lift"
+      ]
+    }
   },
   {
     "id": "single-arm",
@@ -1464,17 +1671,17 @@
       "arm"
     ],
     "ratings": {
-      "cost": 4,
-      "buildTime": 4,
+      "cost": 5,
+      "weight": 3,
       "complexity": 4,
-      "effectiveness": 3,
-      "weight": 4,
+      "buildTime": 4,
       "manufacturing": 4,
       "reliability": 4,
-      "packaging": 4,
-      "robustness": 3,
+      "robustness": 5,
       "programming": 3,
-      "serviceability": 4
+      "serviceability": 5,
+      "packaging": 4,
+      "effectiveness": 2
     },
     "summary": "One arm on one pivot. The arm swings on a fixed (dead) axle, driven by a motor through chain, belt, or gears. The most common FRC arm.",
     "pairsWith": [
@@ -1524,7 +1731,7 @@
       "pneumatics": false,
       "control": "position"
     },
-    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "ratingNote": "Calculated from the design facts with the written rubric (src/rubric.js). Click a rating to see every step.",
     "estimate": {
       "weightLb": 10,
       "costUsd": [
@@ -1554,7 +1761,19 @@
         "vendor": "WCP",
         "query": "aluminum tube"
       }
-    ]
+    ],
+    "facts": {
+      "joints": 1,
+      "stages": 0,
+      "outsideFrame": false,
+      "build": "plates",
+      "size": 2,
+      "codeExtras": 0,
+      "steering": 0,
+      "caps": [
+        "swing"
+      ]
+    }
   },
   {
     "id": "double-arm",
@@ -1567,17 +1786,17 @@
       "reach"
     ],
     "ratings": {
-      "cost": 2,
-      "buildTime": 1,
-      "complexity": 1,
-      "effectiveness": 5,
+      "cost": 3,
       "weight": 2,
-      "manufacturing": 2,
-      "reliability": 2,
+      "complexity": 3,
+      "buildTime": 2,
+      "manufacturing": 1,
+      "reliability": 3,
+      "robustness": 2,
+      "programming": 2,
+      "serviceability": 3,
       "packaging": 2,
-      "robustness": 1,
-      "programming": 1,
-      "serviceability": 2
+      "effectiveness": 4
     },
     "summary": "Two arm sections with two pivots, like a shoulder and elbow. Reaches almost anywhere, but is heavy, hard to control, and needs careful code.",
     "pairsWith": [
@@ -1613,7 +1832,7 @@
       "pneumatics": false,
       "control": "position"
     },
-    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "ratingNote": "Calculated from the design facts with the written rubric (src/rubric.js). Click a rating to see every step.",
     "estimate": {
       "weightLb": 18,
       "costUsd": [
@@ -1648,7 +1867,21 @@
         "vendor": "REV",
         "query": "through bore encoder"
       }
-    ]
+    ],
+    "facts": {
+      "joints": 2,
+      "stages": 0,
+      "outsideFrame": true,
+      "build": "machined",
+      "size": 3,
+      "codeExtras": 0,
+      "steering": 0,
+      "caps": [
+        "swing",
+        "reach",
+        "anywhere"
+      ]
+    }
   },
   {
     "id": "fourbar-arm",
@@ -1661,17 +1894,17 @@
       "stays level"
     ],
     "ratings": {
-      "cost": 3,
-      "buildTime": 3,
-      "complexity": 3,
-      "effectiveness": 3,
+      "cost": 5,
       "weight": 3,
-      "manufacturing": 3,
+      "complexity": 4,
+      "buildTime": 4,
+      "manufacturing": 4,
       "reliability": 4,
-      "packaging": 3,
-      "robustness": 3,
+      "robustness": 5,
       "programming": 3,
-      "serviceability": 3
+      "serviceability": 5,
+      "packaging": 4,
+      "effectiveness": 3
     },
     "summary": "Two parallel bars keep the end of the arm level as it moves. Good when the mechanism on the end must not tilt.",
     "pairsWith": [
@@ -1704,7 +1937,7 @@
       "pneumatics": false,
       "control": "position"
     },
-    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "ratingNote": "Calculated from the design facts with the written rubric (src/rubric.js). Click a rating to see every step.",
     "estimate": {
       "weightLb": 12,
       "costUsd": [
@@ -1734,7 +1967,20 @@
         "vendor": "WCP",
         "query": "bearing block"
       }
-    ]
+    ],
+    "facts": {
+      "joints": 1,
+      "stages": 0,
+      "outsideFrame": false,
+      "build": "plates",
+      "size": 2,
+      "codeExtras": 0,
+      "steering": 0,
+      "caps": [
+        "swing",
+        "level"
+      ]
+    }
   },
   {
     "id": "telescoping-arm",
@@ -1747,17 +1993,17 @@
       "pivot"
     ],
     "ratings": {
-      "cost": 2,
+      "cost": 3,
+      "weight": 2,
+      "complexity": 3,
       "buildTime": 2,
-      "complexity": 2,
-      "effectiveness": 4,
-      "weight": 3,
       "manufacturing": 2,
-      "reliability": 2,
-      "packaging": 2,
+      "reliability": 3,
       "robustness": 2,
-      "programming": 2,
-      "serviceability": 2
+      "programming": 3,
+      "serviceability": 3,
+      "packaging": 2,
+      "effectiveness": 4
     },
     "summary": "An arm that pivots and also extends in and out. Reaches far without a huge robot, but combines the hard parts of arms and elevators.",
     "pairsWith": [
@@ -1793,7 +2039,7 @@
       "pneumatics": false,
       "control": "position"
     },
-    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "ratingNote": "Calculated from the design facts with the written rubric (src/rubric.js). Click a rating to see every step.",
     "estimate": {
       "weightLb": 16,
       "costUsd": [
@@ -1823,7 +2069,21 @@
         "vendor": "WCP",
         "query": "aluminum tube"
       }
-    ]
+    ],
+    "facts": {
+      "joints": 1,
+      "stages": 1,
+      "outsideFrame": true,
+      "build": "machined",
+      "size": 3,
+      "codeExtras": 0,
+      "steering": 0,
+      "caps": [
+        "swing",
+        "reach",
+        "anywhere"
+      ]
+    }
   },
   {
     "id": "swerve",
@@ -1837,16 +2097,16 @@
     ],
     "ratings": {
       "cost": 1,
-      "buildTime": 2,
-      "complexity": 1,
-      "effectiveness": 5,
       "weight": 3,
-      "manufacturing": 3,
-      "reliability": 3,
-      "packaging": 4,
-      "robustness": 3,
+      "complexity": 2,
+      "buildTime": 4,
+      "manufacturing": 4,
+      "reliability": 4,
+      "robustness": 5,
       "programming": 2,
-      "serviceability": 3
+      "serviceability": 3,
+      "packaging": 5,
+      "effectiveness": 5
     },
     "summary": "Each wheel steers and drives on its own, so the robot can move in any direction while facing any way. The standard for top teams, with COTS modules available.",
     "pairsWith": [
@@ -1884,7 +2144,7 @@
       "pneumatics": false,
       "control": "position"
     },
-    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "ratingNote": "Calculated from the design facts with the written rubric (src/rubric.js). Click a rating to see every step.",
     "estimate": {
       "weightLb": 45,
       "costUsd": [
@@ -1914,7 +2174,22 @@
         "vendor": "REV",
         "query": "gyro"
       }
-    ]
+    ],
+    "facts": {
+      "joints": 0,
+      "stages": 0,
+      "outsideFrame": false,
+      "build": "cots",
+      "size": 1,
+      "codeExtras": 1,
+      "steering": 4,
+      "caps": [
+        "sideways",
+        "faceAny",
+        "push",
+        "speed"
+      ]
+    }
   },
   {
     "id": "tank-wcd",
@@ -1927,17 +2202,17 @@
       "pushing power"
     ],
     "ratings": {
-      "cost": 4,
-      "buildTime": 4,
-      "complexity": 5,
-      "effectiveness": 3,
+      "cost": 2,
       "weight": 3,
+      "complexity": 4,
+      "buildTime": 5,
       "manufacturing": 4,
       "reliability": 5,
-      "packaging": 3,
       "robustness": 5,
       "programming": 5,
-      "serviceability": 5
+      "serviceability": 4,
+      "packaging": 4,
+      "effectiveness": 2
     },
     "summary": "Wheels on each side are chained or belted together, like a tank. Simple, tough, and strong in pushing matches, but it can't move sideways.",
     "pairsWith": [
@@ -1974,7 +2249,7 @@
       "pneumatics": false,
       "control": "simple"
     },
-    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "ratingNote": "Calculated from the design facts with the written rubric (src/rubric.js). Click a rating to see every step.",
     "estimate": {
       "weightLb": 40,
       "costUsd": [
@@ -2004,7 +2279,19 @@
         "vendor": "AndyMark",
         "query": "traction wheel"
       }
-    ]
+    ],
+    "facts": {
+      "joints": 0,
+      "stages": 0,
+      "outsideFrame": false,
+      "build": "cots",
+      "size": 2,
+      "codeExtras": 0,
+      "steering": 0,
+      "caps": [
+        "push"
+      ]
+    }
   },
   {
     "id": "mecanum-drive",
@@ -2017,17 +2304,17 @@
       "cheap holonomic"
     ],
     "ratings": {
-      "cost": 4,
-      "buildTime": 4,
-      "complexity": 4,
-      "effectiveness": 2,
+      "cost": 2,
       "weight": 4,
+      "complexity": 4,
+      "buildTime": 5,
       "manufacturing": 4,
-      "reliability": 3,
-      "packaging": 4,
-      "robustness": 2,
-      "programming": 4,
-      "serviceability": 3
+      "reliability": 5,
+      "robustness": 5,
+      "programming": 5,
+      "serviceability": 4,
+      "packaging": 5,
+      "effectiveness": 3
     },
     "summary": "Angled rollers on each wheel let the robot slide sideways. Cheaper and simpler than swerve, but easy to push around and slower.",
     "pairsWith": [
@@ -2056,7 +2343,7 @@
       "pneumatics": false,
       "control": "simple"
     },
-    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "ratingNote": "Calculated from the design facts with the written rubric (src/rubric.js). Click a rating to see every step.",
     "estimate": {
       "weightLb": 38,
       "costUsd": [
@@ -2086,7 +2373,20 @@
         "vendor": "WCP",
         "query": "aluminum tube"
       }
-    ]
+    ],
+    "facts": {
+      "joints": 0,
+      "stages": 0,
+      "outsideFrame": false,
+      "build": "cots",
+      "size": 1,
+      "codeExtras": 0,
+      "steering": 0,
+      "caps": [
+        "sideways",
+        "faceAny"
+      ]
+    }
   },
   {
     "id": "kitbot",
@@ -2100,16 +2400,16 @@
     ],
     "ratings": {
       "cost": 5,
-      "buildTime": 5,
-      "complexity": 5,
-      "effectiveness": 2,
       "weight": 3,
+      "complexity": 4,
+      "buildTime": 5,
       "manufacturing": 5,
-      "reliability": 4,
-      "packaging": 2,
-      "robustness": 4,
+      "reliability": 5,
+      "robustness": 5,
       "programming": 5,
-      "serviceability": 5
+      "serviceability": 4,
+      "packaging": 4,
+      "effectiveness": 2
     },
     "summary": "The tank drive chassis that comes in the FIRST kit of parts. Quick to build with hand tools; a good fallback or rookie drivebase.",
     "pairsWith": [
@@ -2139,7 +2439,7 @@
       "pneumatics": false,
       "control": "simple"
     },
-    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "ratingNote": "Calculated from the design facts with the written rubric (src/rubric.js). Click a rating to see every step.",
     "estimate": {
       "weightLb": 35,
       "costUsd": [
@@ -2159,7 +2459,19 @@
         "vendor": "WCP",
         "query": "kraken x60"
       }
-    ]
+    ],
+    "facts": {
+      "joints": 0,
+      "stages": 0,
+      "outsideFrame": false,
+      "build": "kit",
+      "size": 2,
+      "codeExtras": 0,
+      "steering": 0,
+      "caps": [
+        "push"
+      ]
+    }
   },
   {
     "id": "telescoping-climber",
@@ -2172,17 +2484,17 @@
       "climb"
     ],
     "ratings": {
-      "cost": 3,
-      "buildTime": 3,
-      "complexity": 3,
-      "effectiveness": 4,
+      "cost": 4,
       "weight": 3,
-      "manufacturing": 3,
-      "reliability": 3,
-      "packaging": 3,
-      "robustness": 3,
+      "complexity": 4,
+      "buildTime": 4,
+      "manufacturing": 4,
+      "reliability": 5,
+      "robustness": 5,
       "programming": 3,
-      "serviceability": 3
+      "serviceability": 5,
+      "packaging": 4,
+      "effectiveness": 3
     },
     "summary": "Tubes extend up to reach the bar, then pull the robot up. Needs strong motors and gearing because it lifts the whole robot.",
     "pairsWith": [
@@ -2212,7 +2524,7 @@
       "pneumatics": false,
       "control": "position"
     },
-    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "ratingNote": "Calculated from the design facts with the written rubric (src/rubric.js). Click a rating to see every step.",
     "estimate": {
       "weightLb": 10,
       "costUsd": [
@@ -2242,7 +2554,20 @@
         "vendor": "WCP",
         "query": "climber"
       }
-    ]
+    ],
+    "facts": {
+      "joints": 0,
+      "stages": 1,
+      "outsideFrame": false,
+      "build": "plates",
+      "size": 2,
+      "codeExtras": 0,
+      "steering": 0,
+      "caps": [
+        "lift",
+        "reachHigh"
+      ]
+    }
   },
   {
     "id": "winch-climber",
@@ -2255,17 +2580,17 @@
       "simple"
     ],
     "ratings": {
-      "cost": 4,
-      "buildTime": 4,
-      "complexity": 4,
-      "effectiveness": 3,
-      "weight": 4,
+      "cost": 5,
+      "weight": 5,
+      "complexity": 5,
+      "buildTime": 5,
       "manufacturing": 4,
-      "reliability": 4,
-      "packaging": 4,
-      "robustness": 4,
-      "programming": 4,
-      "serviceability": 4
+      "reliability": 5,
+      "robustness": 5,
+      "programming": 5,
+      "serviceability": 5,
+      "packaging": 5,
+      "effectiveness": 3
     },
     "summary": "A motor winds a rope or strap onto a spool to pull the robot up. Simple and strong; a ratchet keeps the robot from falling when power cuts.",
     "pairsWith": [
@@ -2295,7 +2620,7 @@
       "pneumatics": false,
       "control": "simple"
     },
-    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "ratingNote": "Calculated from the design facts with the written rubric (src/rubric.js). Click a rating to see every step.",
     "estimate": {
       "weightLb": 6,
       "costUsd": [
@@ -2320,7 +2645,20 @@
         "vendor": "WCP",
         "query": "dyneema"
       }
-    ]
+    ],
+    "facts": {
+      "joints": 0,
+      "stages": 0,
+      "outsideFrame": false,
+      "build": "plates",
+      "size": 1,
+      "codeExtras": 0,
+      "steering": 0,
+      "caps": [
+        "lift",
+        "hold"
+      ]
+    }
   },
   {
     "id": "arm-climber",
@@ -2333,17 +2671,17 @@
       "pivot"
     ],
     "ratings": {
-      "cost": 3,
-      "buildTime": 3,
-      "complexity": 3,
-      "effectiveness": 4,
+      "cost": 5,
       "weight": 3,
-      "manufacturing": 3,
-      "reliability": 3,
-      "packaging": 3,
-      "robustness": 3,
+      "complexity": 4,
+      "buildTime": 4,
+      "manufacturing": 4,
+      "reliability": 4,
+      "robustness": 5,
       "programming": 3,
-      "serviceability": 3
+      "serviceability": 5,
+      "packaging": 4,
+      "effectiveness": 4
     },
     "summary": "An arm swings up to hook the bar, then rotates to lift the robot. Can reuse the robot's scoring arm if it's strong enough.",
     "pairsWith": [
@@ -2377,7 +2715,7 @@
       "pneumatics": false,
       "control": "position"
     },
-    "ratingNote": "Estimated by Claude from general FRC knowledge for this demo. Not researched or sourced.",
+    "ratingNote": "Calculated from the design facts with the written rubric (src/rubric.js). Click a rating to see every step.",
     "estimate": {
       "weightLb": 9,
       "costUsd": [
@@ -2407,6 +2745,20 @@
         "vendor": "WCP",
         "query": "climber"
       }
-    ]
+    ],
+    "facts": {
+      "joints": 1,
+      "stages": 0,
+      "outsideFrame": false,
+      "build": "plates",
+      "size": 2,
+      "codeExtras": 0,
+      "steering": 0,
+      "caps": [
+        "lift",
+        "reachHigh",
+        "reuse"
+      ]
+    }
   }
 ]
