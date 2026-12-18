@@ -191,40 +191,25 @@ const TEACHER_QS = [
   ['What did you learn from this project?', 'How an app is split into parts that talk to each other, how to pull data from APIs, why you test code, and why AI output needs to be checkable.'],
 ];
 
-// Remembers which lessons you've marked "I can explain this" (this computer only).
-function learnDone() { try { return JSON.parse(localStorage.getItem('learnDone') || '[]'); } catch { return []; } }
-function setLearnDone(list) { try { localStorage.setItem('learnDone', JSON.stringify(list)); } catch { /* not saved */ } }
-
 function renderLearn() {
   const main = $('learnMain');
   const head = el('div', null, 'listHead');
   head.append(el('h1', 'How it works', 'pageTitle'),
-    el('p', 'A plain-English tour of every part of this app: what each piece does, where it lives in the code, and how to try it yourself. Tick "I can explain this" once you could say it out loud without reading.', 'lede'));
+    el('p', 'A plain-English tour of every part of this app: what each piece does, where it lives in the code, and how to try it yourself.', 'lede'));
   main.replaceChildren(head);
 
-  // Progress bar + table of contents.
-  const done = new Set(learnDone());
-  const prog = el('div', null, 'learnProgress');
-  const progText = el('span');
-  const bar = el('div', null, 'learnBar'); const fill = el('div'); bar.append(fill);
-  prog.append(progText, bar);
-  const tocLinks = [];
-  const update = () => {
-    progText.textContent = `${done.size} of ${LESSONS.length} lessons ready to explain`;
-    fill.style.width = `${(done.size / LESSONS.length) * 100}%`;
-    tocLinks.forEach((a, i) => a.classList.toggle('done', done.has(i)));
-  };
+  // Table of contents.
   const toc = el('nav', null, 'learnToc');
   const jump = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   LESSONS.forEach((L, i) => {
     const a = el('button', `${i + 1}. ${L.title}`, 'tocLink');
     a.addEventListener('click', () => jump(`lesson-${i}`));
-    tocLinks.push(a); toc.append(a);
+    toc.append(a);
   });
   [['Glossary', 'learn-glossary'], ['Practice questions', 'learn-practice'], ['Six-sentence summary', 'learn-summary']].forEach(([t, id]) => {
     const a = el('button', t, 'tocLink extra'); a.addEventListener('click', () => jump(id)); toc.append(a);
   });
-  main.append(prog, toc);
+  main.append(toc);
 
   LESSONS.forEach((L, i) => {
     const card = el('section', null, 'lesson');
@@ -256,11 +241,6 @@ function renderLearn() {
       q.append(el('summary', `Check yourself: ${L.quiz[0]}`), el('div', L.quiz[1]));
       body.append(q);
     }
-    const label = el('label', null, 'learnCheck');
-    const box = document.createElement('input'); box.type = 'checkbox'; box.checked = done.has(i);
-    box.addEventListener('change', () => { box.checked ? done.add(i) : done.delete(i); setLearnDone([...done]); update(); });
-    label.append(box, document.createTextNode(' I can explain this'));
-    body.append(label);
     card.append(body);
     main.append(card);
   });
@@ -291,5 +271,4 @@ function renderLearn() {
     body.append(ol, el('p', `If you can say these in your own words and answer the ${LESSONS.length} "check yourself" questions, you understand how the app works.`, 'hint'));
   });
 
-  update();
 }
